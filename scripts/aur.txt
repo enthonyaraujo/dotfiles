@@ -1,4 +1,0 @@
-catppuccin-gtk-theme-mocha 
-catppuccin-gtk-theme-latte
-oh-my-zsh-git
-zsh-theme-powerlevel10k
