@@ -1,15 +1,15 @@
-# <img src=".config/waybar/aether.svg" width="32" height="32" alt=""> Aether Desktop
+# <img src=".config/waybar/aether.svg" width="32" height="32" alt=""> Aether
 
 *The simplicity of a desktop. The power of tiling.*
 
 Hyprland dotfiles with Waybar, five themes and a launcher and settings panel built in Rust with GTK4.
 
-![Aether desktop](preview/desktop.png)
+![Hyprland with Aether dotfiles](preview/desktop.png)
 
 <details>
 <summary>More screenshots</summary>
 
-![Aether desktop with the dock enabled](preview/dock.png)
+![Hyprland with the Aether dock enabled](preview/dock.png)
 
 | App launcher | Quick Settings |
 |:---:|:---:|
@@ -24,8 +24,8 @@ Hyprland dotfiles with Waybar, five themes and a launcher and settings panel bui
 Use a separate checkout. You’ll need Hyprland with Lua support, Rust (edition 2024), Cargo, pkg-config and development files for GTK 4.12+ and libadwaita 1.6+.
 
 ```bash
-git clone https://github.com/enthonyaraujo/aether-desktop.git ~/aether-desktop
-cd ~/aether-desktop
+git clone https://github.com/enthonyaraujo/aether-dotfiles.git ~/aether-dotfiles
+cd ~/aether-dotfiles
 ./scripts/desktop check
 ./scripts/desktop install
 ```
