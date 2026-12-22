@@ -20,6 +20,7 @@ mod quick;
 mod settings;
 mod setup;
 mod shortcuts;
+mod switcher;
 mod update;
 
 fn path(name: &str) -> PathBuf {
@@ -315,7 +316,9 @@ fn gui(mode: &str) -> Result<()> {
                 displays::popup(&win)?
             } else if id == "Settings" {
                 settings::show(&win, page)?
-            } else if matches!(id, "Launcher" | "Themes" | "Clipboard" | "Switcher") {
+            } else if id == "Switcher" {
+                switcher::show(&win, page == "held")?;
+            } else if matches!(id, "Launcher" | "Themes" | "Clipboard") {
                 launcher::show(&win, &mode)?;
             } else if id == "Dock" {
                 dock::show(&win)?

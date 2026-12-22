@@ -22,7 +22,7 @@ fn save(cfg: &V) -> Result<()> {
     bytes.push(b'\n');
     atomic(&path("dock/dock.json"), &bytes)
 }
-fn identify(class: &str, apps: &[gio::AppInfo]) -> Option<gio::AppInfo> {
+pub fn identify(class: &str, apps: &[gio::AppInfo]) -> Option<gio::AppInfo> {
     let matches = |s: &str| s.trim_end_matches(".desktop").eq_ignore_ascii_case(class);
     apps.iter()
         .find(|a| {

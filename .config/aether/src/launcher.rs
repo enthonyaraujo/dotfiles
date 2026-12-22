@@ -7,7 +7,6 @@ fn matches(key: &str, query: &str) -> bool {
 
 enum Item {
     App(gio::AppInfo),
-    Window(String, String),
     Theme(&'static str, String),
     Clip(String),
 }
@@ -15,7 +14,7 @@ impl Item {
     fn title(&self) -> String {
         match self {
             Self::App(a) => a.display_name().into(),
-            Self::Window(_, title) | Self::Theme(_, title) => title.clone(),
+            Self::Theme(_, title) => title.clone(),
             Self::Clip(line) => line
                 .split_once('\t')
                 .map_or(line.as_str(), |(_, s)| s)
@@ -31,7 +30,6 @@ impl Item {
                     "application-x-executable-symbolic"
                 }
             }
-            Self::Window(..) => "focus-windows-symbolic",
             Self::Theme(..) => "applications-graphics-symbolic",
             Self::Clip(_) => "edit-paste-symbolic",
         };
@@ -40,7 +38,6 @@ impl Item {
     fn activate(&self, row: &gtk::ListBoxRow) -> Result<()> {
         match self {
             Self::App(a) => Ok(a.launch(&[], Some(&row.display().app_launch_context()))?),
-            Self::Window(addr, _) => panels::focus(addr),
             Self::Theme(id, _) => menu::theme(id),
             Self::Clip(line) => menu::copy(line),
         }
@@ -61,28 +58,6 @@ fn items(mode: &str) -> Result<Vec<Item>> {
                 .collect()
         }
         "clipboard" => menu::entries()?.into_iter().map(Item::Clip).collect(),
-        "switcher" => {
-            let clients = query("clients")?;
-            let mut windows = list(&clients)
-                .iter()
-                .filter(|c| {
-                    c["mapped"] == true
-                        && c["hidden"] != true
-                        && panels::address(text(&c["address"]))
-                        && c["class"] != "io.aether.Dock"
-                })
-                .collect::<Vec<_>>();
-            windows.sort_by_key(|c| c["focusHistoryID"].as_u64().unwrap_or(u64::MAX));
-            windows
-                .into_iter()
-                .map(|c| {
-                    Item::Window(
-                        text(&c["address"]).into(),
-                        format!("{}  ·  {}", text(&c["class"]), text(&c["title"])),
-                    )
-                })
-                .collect()
-        }
         _ => {
             let mut apps = gio::AppInfo::all();
             apps.retain(|a| a.should_show());
@@ -96,7 +71,6 @@ pub fn show(w: &Win, mode: &str) -> Result<()> {
     let (placeholder, empty_label) = match mode {
         "clipboard" => ("Search clipboard…", "No clipboard items"),
         "themes" => ("Choose a theme…", "No matching themes"),
-        "switcher" => ("Switch windows…", "No matching windows"),
         _ => ("Search applications…", "No matching applications"),
     };
 
@@ -169,37 +143,7 @@ pub fn show(w: &Win, mode: &str) -> Result<()> {
         }
         reset.set_value(0.);
     });
-    list.select_row(
-        list.row_at_index(if mode == "switcher" && count > 1 {
-            1
-        } else {
-            0
-        })
-        .as_ref(),
-    );
-    if mode == "switcher" {
-        let next = gio::SimpleAction::new("next", None);
-        let rows = list.clone();
-        next.connect_activate(move |_, _| {
-            if let Some(r) = rows.selected_row() {
-                for i in 1..=count {
-                    if let Some(n) = rows.row_at_index((r.index() + i) % count)
-                        && n.is_child_visible()
-                    {
-                        rows.select_row(Some(&n));
-                        if let Some(p) = n.compute_bounds(&rows) {
-                            let a = rows.adjustment();
-                            if let Some(a) = a {
-                                a.clamp_page(p.y() as f64, (p.y() + p.height()) as f64)
-                            }
-                        }
-                        break;
-                    }
-                }
-            }
-        });
-        w.add_action(&next);
-    }
+    list.select_row(list.row_at_index(0).as_ref());
     let rows = list.clone();
     search.connect_activate(move |_| {
         if let Some(r) = rows.selected_row() {

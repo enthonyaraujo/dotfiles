@@ -88,7 +88,7 @@ bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin
 bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/aether overview"))
 bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/aether quick"))
 bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/aether clipboard"))
-bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/aether switcher"))
+bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/aether switcher held"))
 bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 
 -- Default system and window keybinds

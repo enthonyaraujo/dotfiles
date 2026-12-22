@@ -55,3 +55,23 @@ window.dock > contents > box { background: %(mantle)s; border-radius: 12px; }
 .app-picker row { border-radius: 11px; padding: 9px 14px; margin: 1px 0; font-size: 15px; }
 .app-picker row:hover { background: %(surface0)s; }
 .app-picker row:selected { background: %(accent)s; color: %(base)s; font-weight: 600; }
+
+window.switcher, window.switcher > contents { background: transparent; box-shadow: none; }
+.switch-strip {
+    background: alpha(%(mantle)s, 0.94);
+    border: 1px solid alpha(%(text)s, 0.2);
+    padding: 20px;
+    border-radius: 22px;
+}
+.switch-strip button {
+    padding: 9px;
+    border-radius: 16px;
+    background: alpha(%(surface0)s, 0.72);
+    border: 3px solid transparent;
+    box-shadow: none;
+    outline: none;
+}
+.switch-strip button:hover { background: %(surface1)s; }
+.switch-strip button.selected { border-color: %(accent)s; background: %(surface0)s; }
+.switch-strip label { font-size: 14px; font-weight: 600; }
+.switch-strip picture { background: %(base)s; border-radius: 7px; }
