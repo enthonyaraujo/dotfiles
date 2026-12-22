@@ -129,7 +129,7 @@
     //"return-type": "json",
       "format": "",
       "interval": "once",
-      "on-click": "$HOME/.config/bin/hyprdots menu",
+      "on-click": "rofi -show drun -theme-str 'window { width: 500px; height: 600px; }'",
       "on-click-right": "$HOME/.config/bin/hyprdots overview",
       "tooltip": true
     },

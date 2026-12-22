@@ -227,31 +227,19 @@ pub fn execute(mode: &str, arg: &str) -> Result<()> {
             }
             Ok(())
         }
-        _ => match select(&[
-            "   Hyprland Wiki",
-            "󰀻   Applications",
-            "󰕰   Workspaces",
-            "󰒓   Quick Settings",
-            "   Switch Wallpaper",
-            "󰔎   Switch Theme",
-            "   Settings",
-            "   System Monitor",
-            "   System",
-            "󰚰   Update",
-            "   About",
-        ])? {
-            Some(0) => spawn(&["xdg-open", "https://wiki.hypr.land"]),
-            Some(1) => spawn(&["rofi", "-show", "drun"]),
-            Some(2) => launch(&["overview"]),
-            Some(3) => launch(&["quick"]),
-            Some(4) => launch(&["wallpaper"]),
-            Some(5) => execute("themes", ""),
-            Some(6) => launch(&["settings"]),
-            Some(7) => spawn(&["kitty", "--start-as", "maximized", "--hold", "-e", "btop"]),
-            Some(8) => launch(&["session"]),
-            Some(9) => terminal_update(),
-            Some(10) => spawn(&["kitty", "--hold", "-e", "fastfetch"]),
-            _ => Ok(()),
-        },
+        // Older Waybar configurations still invoke this command.
+        "menu" => {
+            use std::os::unix::process::CommandExt;
+            Err(cmd(&[
+                "rofi",
+                "-show",
+                "drun",
+                "-theme-str",
+                "window { width: 500px; height: 600px; }",
+            ])
+            .exec()
+            .into())
+        }
+        _ => bail!("Unknown menu command: {mode}"),
     }
 }

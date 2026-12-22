@@ -63,7 +63,7 @@ end
 -- Custom keybinds
 -- Open the Waybar launcher when Super is released on its own.
 for _, key in ipairs({"Super_L", "Super_R"}) do
-    bind("Open desktop menu", mainMod .. " + " .. key, hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots menu"), { release = true })
+    bind("Open applications", mainMod .. " + " .. key, hl.dsp.exec_cmd(menu), { release = true })
 end
 
 bind("Session menu", mainMod .. " + R", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots session"))

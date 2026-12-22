@@ -31,7 +31,7 @@
 
 ![HyprDots Settings](preview/settings.png)
 
-Press **Super** → **Settings** → **Getting Started** for a guided introduction.
+Press **Super + comma** and select **Getting Started** for a guided introduction.
 The settings window tiles with your other apps. At narrow widths the top left
 button reveals the sidebar. Press **Ctrl + F** to find a setting.
 
@@ -39,7 +39,7 @@ button reveals the sidebar. Press **Ctrl + F** to find a setting.
 |---|---|
 | Super + comma | Open Settings |
 | Super + / | Search the live shortcut list |
-| Super + D | Launch an application |
+| Super or Super + D | Open applications, also available from the Waybar launcher |
 | Super + A | Quick Settings, also available from the status group in Waybar |
 | Super + Tab | Workspace overview, also available by right-clicking the launcher |
 | Alt + Tab | Rofi window switcher |
@@ -107,7 +107,7 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 - **Unified Theme Switcher** — Choose White, Dark, Dracula, Catppuccin Latte or Catppuccin Mocha (Waybar, Rofi, Kitty, Dunst, GTK, Dock, Hyprland borders, Btop)
 - **Wallpaper Picker** — GTK4 applet with 16:9 thumbnails for quick wallpaper switching
 - **Custom GTK Applets** — Wi-Fi, Bluetooth, Battery, Volume, Calendar and Session use Rust, gtk-rs and libadwaita
-- **Rofi Menus** — Desktop menu, application launcher and theme picker
+- **Rofi** — Application launcher and window switcher
 
 ---
 

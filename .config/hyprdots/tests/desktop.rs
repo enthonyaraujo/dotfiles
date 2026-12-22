@@ -24,7 +24,6 @@ fn rofi_theme_selection() -> Result<()> {
     stub(
         &bin.join("rofi"),
         r#"case "$(cat)" in
- *"Switch Theme"*) echo 5 ;;
  *"Catppuccin Mocha"*) echo 4 ;;
  *) exit 1 ;;
 esac"#,
@@ -35,7 +34,7 @@ esac"#,
     )?;
     assert!(
         Command::new(EXE)
-            .arg("menu")
+            .arg("themes")
             .env("HOME", home.path())
             .env("PATH", format!("{}:/usr/bin", bin.display()))
             .status()?
@@ -168,5 +167,22 @@ fn waybar_modules() -> Result<()> {
         assert_eq!(cfg[item]["on-click"], "$HOME/.config/bin/hyprdots quick");
     }
     assert!(serde_json::from_str::<Unique>(r#"{"foo":{"k":1,"k":2}}"#).is_err());
+    Ok(())
+}
+
+#[test]
+fn legacy_menu_opens_applications_directly() -> Result<()> {
+    let bin = tempfile::tempdir()?;
+    stub(
+        &bin.path().join("rofi"),
+        r#"test "$1" = "-show" && test "$2" = "drun""#,
+    )?;
+    assert!(
+        Command::new(EXE)
+            .arg("menu")
+            .env("PATH", bin.path())
+            .status()?
+            .success()
+    );
     Ok(())
 }

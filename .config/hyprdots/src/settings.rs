@@ -607,7 +607,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "Welcome to HyprDots",
                 "Windows tile automatically. Open two apps to try a split, then hold Super and drag with the left button to move or the right button to resize.",
             );
-            action(&g, "Open applications", "Super + D", || {
+            action(&g, "Open applications", "Super or Super + D", || {
                 spawn(&["rofi", "-show", "drun"])
             });
             link(w, &g, "Pick a color scheme", "", "appearance");
@@ -625,6 +625,9 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 launch(&["quick"])
             });
             link(w, &g, "Explore shortcuts", "Super + /", "shortcuts");
+            action(&g, "Hyprland Wiki", "", || {
+                spawn(&["xdg-open", "https://wiki.hypr.land"])
+            });
             let _ = fs::remove_file(path("hypr/.hyprdots-welcome"));
         }
         "advanced" => {
@@ -641,6 +644,9 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
             }
             action(&g, "Update system", "", menu::terminal_update);
             action(&g, "System monitor", "", || spawn(&["kitty", "-e", "btop"]));
+            action(&g, "About this system", "", || {
+                spawn(&["kitty", "--hold", "-e", "fastfetch"])
+            });
             let g = group(page, "Session", "");
             for (name, unit) in [
                 ("Desktop portal", "xdg-desktop-portal"),
