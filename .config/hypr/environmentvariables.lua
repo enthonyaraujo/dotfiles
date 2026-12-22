@@ -18,7 +18,7 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
 
 -- Keep the pointer close to its 1x pixel size on fractional-scale outputs.
-local cursor_sizes = { [1.25] = 22, [1.5] = 18, [2] = 14 }
+local cursor_sizes = { [1.25] = 21, [1.5] = 18, [2] = 14 }
 local last_size
 local function update_cursor()
     local monitor = hl.get_monitor_at_cursor()
