@@ -18,11 +18,12 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
 
 -- Keep the pointer close to its 1x pixel size on fractional-scale outputs.
+local cursor_sizes = { [1.25] = 20, [1.5] = 17, [2] = 13 }
 local last_size
 local function update_cursor()
     local monitor = hl.get_monitor_at_cursor()
     if not monitor or monitor.scale <= 0 then return end
-    local size = math.max(1, math.floor(cursor_size / monitor.scale + 0.5))
+    local size = cursor_sizes[monitor.scale] or math.max(1, math.floor(cursor_size / monitor.scale + 0.5))
     if size == last_size then return end
     last_size = size
     hl.exec_cmd("hyprctl setcursor Adwaita " .. size)
