@@ -18,8 +18,8 @@
 
 | | |
 |:---:|:---:|
-| ![Rofi](preview/rofi.png) | ![Calendar](preview/calendar.png) |
-| **Rofi Launcher** | **Calendar & Notifications** |
+| **Super** opens the GTK4 application list. Type to filter, use the arrow keys and press Enter. | ![Calendar](preview/calendar.png) |
+| **Application launcher** | **Calendar & Notifications** |
 | ![Wi-Fi](preview/wifi.png) | ![Bluetooth](preview/bluetooth.png) |
 | **Wi-Fi Applet** | **Bluetooth Applet** |
 | ![Volume](preview/volume.png) | ![Battery](preview/battery.png) |
@@ -89,7 +89,7 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 |---|---|
 | Window Manager | [Hyprland](https://hyprland.org) |
 | Status Bar | [Waybar](https://github.com/Alexays/Waybar) |
-| App Launcher | [Rofi](https://github.com/davatorium/rofi) |
+| App Launcher | HyprDots (Rust + GTK4) |
 | Terminal | [Kitty](https://sw.koez.com/kitty/) |
 | Wallpaper | [Hyprpaper](https://github.com/hyprwm/hyprpaper) |
 | Lock Screen | [Hyprlock](https://github.com/hyprwm/hyprlock) |
@@ -108,11 +108,11 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 
 ## Features
 
-- **Custom Dash to Dock** — GTK4 dock with edge reveal, running app indicators, right-click pinning and a Rofi launcher
+- **Custom Dash to Dock** — GTK4 dock with edge reveal, running app indicators, right-click pinning and the GTK4 application launcher
 - **Unified Theme Switcher** — Choose White, Dark, Dracula, Catppuccin Latte or Catppuccin Mocha (Waybar, Rofi, Kitty, Dunst, GTK, Dock, Hyprland borders, Btop)
 - **Wallpaper Picker** — GTK4 applet with 16:9 thumbnails for quick wallpaper switching
 - **Custom GTK Applets** — Wi-Fi, Bluetooth, Battery, Volume, Calendar and Session use Rust, gtk-rs and libadwaita
-- **Rofi** — Application launcher and window switcher
+- **Rofi** — Window switcher, theme picker and clipboard history
 
 ---
 
@@ -154,7 +154,7 @@ installer builds the same executable before deploying files and includes it
 in the restore manifest. The executable and Cargo build directory stay local.
 
 The Waybar buttons and Hyprland shortcuts select a component by name. Try
-`quick`, `overview`, `menu`, `themes`, `wallpaper`, `wifi`, `bluetooth`, `volume`,
+`quick`, `overview`, `launcher`, `themes`, `wallpaper`, `wifi`, `bluetooth`, `volume`,
 `power`, `calendar` or `session`. Run `~/.config/bin/hyprdots dock` to
 toggle the optional dock. The dock uses Hyprland window rules and socket
 events. It stays disabled at login by default. The desktop uses GTK's Cairo

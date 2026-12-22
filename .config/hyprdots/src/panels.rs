@@ -176,7 +176,7 @@ fn diagram(clients: &[&V], monitors: &V) -> gtk::DrawingArea {
 fn overview(w: &Win, head: &adw::HeaderBar, view: &adw::ToolbarView) -> Result<()> {
     let weak = w.downgrade();
     head.pack_start(&button("Applications", move || {
-        spawn(&["rofi", "-show", "drun"])?;
+        launch(&["launcher"])?;
         close(&weak);
         Ok(())
     }));

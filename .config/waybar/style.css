@@ -109,9 +109,6 @@ window#waybar {
     font-weight: 600;
 }
 
-#memory,
-#cpu,
-#custom-gpu,
 #tray,
 #language {
     color: @text;
@@ -123,9 +120,6 @@ window#waybar {
     transition: all 0.2s ease;
 }
 
-#memory:hover,
-#cpu:hover,
-#custom-gpu:hover,
 #tray:hover,
 #language:hover {
     background-color: @surface0;

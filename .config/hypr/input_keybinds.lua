@@ -51,7 +51,7 @@ local mainMod = "SUPER"
 
 local terminal = terminal or "kitty"
 local fileManager = fileManager or "dolphin"
-local menu = menu or "rofi -show drun -theme-str 'window { width: 500px; height: 600px; }'"
+local menu = menu or "$HOME/.config/bin/hyprdots launcher"
 
 -- The shortcut guide reads the live descriptions from hyprctl binds.
 local function bind(description, keys, dispatcher, options)

@@ -11,7 +11,7 @@ hl.config({
 -- Default applications
 terminal = "kitty"
 fileManager = "nautilus"
-menu = "rofi -show drun -theme-str 'window { width: 500px; height: 600px; }'"
+menu = "$HOME/.config/bin/hyprdots launcher"
 editor = "nano"
 -- Autostart programs on hyprland.start event
 hl.on("hyprland.start", function()

@@ -19,9 +19,6 @@
     ],
     
     "modules-right": [ 
-        "memory",
-        "cpu",
-        "custom/gpu",
         "tray",  
         "hyprland/language",
         "group/quick"
@@ -92,20 +89,12 @@
         "tooltip-format": "{state} {percent}%"
     },
 
-    "memory": {
-        "interval": 30,       
-        "format": "MEM: {used:0.1f}G",
-        "tooltip": false
-    }, 
 
 
     "temperature": {
         "format": "{temperatureC}°C" 
     },
 
-    "cpu": {
-        "format": "CPU: {usage}%"  //\uf4bc
-    },
 
     "hyprland/language": {
         "format": "{short}"
@@ -129,15 +118,8 @@
     //"return-type": "json",
       "format": "",
       "interval": "once",
-      "on-click": "rofi -show drun -theme-str 'window { width: 500px; height: 600px; }'",
+      "on-click": "$HOME/.config/bin/hyprdots launcher",
       "on-click-right": "$HOME/.config/bin/hyprdots overview",
-      "tooltip": true
-    },
-    "custom/gpu": {
-      "exec": "exec ~/.config/bin/gpu-usage.sh --watch",
-      "return-type": "json",
-      "format": "GPU: {}",
-      "restart-interval": 5,
       "tooltip": true
     },
  

@@ -91,7 +91,7 @@ fn populate(bar: &gtk::Box, apps: &[gio::AppInfo]) -> Result<()> {
     }
     if cfg["show_launcher"] != false {
         bar.append(&icon("view-app-grid-symbolic", "Applications", || {
-            spawn(&["rofi", "-show", "drun"])
+            launch(&["launcher"])
         }))
     }
     for (id, app, pinned, windows) in entries {

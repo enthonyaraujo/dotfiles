@@ -91,3 +91,10 @@ hl.window_rule({
     float = true,
     move = "monitor_w-window_w-12 36",
 })
+
+hl.window_rule({
+    name = "hyprdots-launcher",
+    match = { class = "^io[.]hyprdots[.]Launcher$" },
+    float = true,
+    center = true,
+})

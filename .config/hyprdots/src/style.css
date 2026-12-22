@@ -48,3 +48,10 @@ window.dock > contents > box { background: %(mantle)s; border-radius: 12px; }
     border-radius: 0 16px 16px 0;
     box-shadow: inset 1px 0 alpha(currentColor, 0.18);
 }
+
+.app-picker { padding: 16px; }
+.app-picker searchentry { min-height: 42px; padding: 0 12px; border-radius: 12px; background: %(surface0)s; font-size: 16px; }
+.app-picker list { background: transparent; }
+.app-picker row { border-radius: 11px; padding: 9px 14px; margin: 1px 0; font-size: 15px; }
+.app-picker row:hover { background: %(surface0)s; }
+.app-picker row:selected { background: %(accent)s; color: %(base)s; font-weight: 600; }

@@ -230,19 +230,6 @@ pub fn execute(mode: &str, arg: &str) -> Result<()> {
             }
             Ok(())
         }
-        // Older Waybar configurations still invoke this command.
-        "menu" => {
-            use std::os::unix::process::CommandExt;
-            Err(cmd(&[
-                "rofi",
-                "-show",
-                "drun",
-                "-theme-str",
-                "window { width: 500px; height: 600px; }",
-            ])
-            .exec()
-            .into())
-        }
         _ => bail!("Unknown menu command: {mode}"),
     }
 }

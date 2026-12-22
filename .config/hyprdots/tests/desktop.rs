@@ -171,18 +171,25 @@ fn waybar_modules() -> Result<()> {
 }
 
 #[test]
-fn legacy_menu_opens_applications_directly() -> Result<()> {
-    let bin = tempfile::tempdir()?;
-    stub(
-        &bin.path().join("rofi"),
-        r#"test "$1" = "-show" && test "$2" = "drun""#,
-    )?;
-    assert!(
-        Command::new(EXE)
-            .arg("menu")
-            .env("PATH", bin.path())
-            .status()?
-            .success()
+fn launcher_and_status_modules() -> Result<()> {
+    let raw = include_str!("../../waybar/config.jsonc")
+        .lines()
+        .map(|l| l.split("//").next().unwrap())
+        .collect::<String>();
+    let cfg: serde_json::Value = serde_json::from_str(&raw)?;
+    assert_eq!(
+        cfg["custom/launcher"]["on-click"],
+        "$HOME/.config/bin/hyprdots launcher"
     );
+    for key in ["memory", "cpu", "custom/gpu"] {
+        assert!(cfg.get(key).is_none());
+        assert!(
+            !cfg["modules-right"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|m| m == key)
+        );
+    }
     Ok(())
 }

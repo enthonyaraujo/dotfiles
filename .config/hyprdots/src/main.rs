@@ -11,6 +11,7 @@ use std::{
 mod applets;
 mod config;
 mod dock;
+mod launcher;
 mod menu;
 mod night;
 mod panels;
@@ -214,6 +215,7 @@ fn gui(mode: &str) -> Result<()> {
             .into());
     }
     let id = match mode {
+        "launcher" | "menu" => "Launcher",
         "settings" => "Settings",
         "overview" => "Overview",
         "quick" => "Quick",
@@ -284,6 +286,8 @@ fn gui(mode: &str) -> Result<()> {
             settings::style(&win)?;
             if id == "Settings" {
                 settings::show(&win, page)?
+            } else if id == "Launcher" {
+                launcher::show(&win);
             } else if id == "Dock" {
                 dock::show(&win)?
             } else {
@@ -314,7 +318,7 @@ fn main() -> Result<()> {
         "update" => update::execute(args.get(1).is_some_and(|x| x == "--dry-run")),
         "display-guard" => config::guard(),
         "startup" => config::startup(),
-        "menu" | "system" | "themes" | "clipboard" | "store" | "session-pid" | "advanced" => {
+        "system" | "themes" | "clipboard" | "store" | "session-pid" | "advanced" => {
             menu::execute(mode, args.get(1).map(String::as_str).unwrap_or(""))
         }
         _ => gui(mode),

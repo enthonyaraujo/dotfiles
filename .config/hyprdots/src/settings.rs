@@ -618,7 +618,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "Windows tile automatically. Open two apps to try a split, then hold Super and drag with the left button to move or the right button to resize.",
             );
             action(&g, "Open applications", "Super or Super + D", || {
-                spawn(&["rofi", "-show", "drun"])
+                launch(&["launcher"])
             });
             link(w, &g, "Pick a color scheme", "", "appearance");
             link(w, &g, "Set up your displays", "Super + P", "displays");
