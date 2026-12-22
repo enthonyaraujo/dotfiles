@@ -31,15 +31,15 @@
 
 ![HyprDots Settings](preview/settings.png)
 
-Press **Super + comma** and select **Getting Started** for a guided introduction.
+Press **Super + I** and select **Getting Started** for a guided introduction.
 The settings window tiles with your other apps. At narrow widths the top left
 button reveals the sidebar. Press **Ctrl + F** to find a setting.
 
 | Shortcut | Action |
 |---|---|
-| Super + comma | Open Settings |
+| Super + I | Open Settings |
 | Super + / | Search the live shortcut list |
-| Super or Super + D | Open applications, also available from the Waybar launcher |
+| Super + D | Open applications, also available from the Waybar launcher |
 | Super + A | Quick Settings, also available from the status group in Waybar |
 | Super + Tab | Workspace overview, also available by right-clicking the launcher |
 | Alt + Tab | GTK4 window switcher |

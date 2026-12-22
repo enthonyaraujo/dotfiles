@@ -58,11 +58,9 @@ local counts = {}
 local function bind(description, keys, dispatcher, options)
     options = options or {}
     options.description = description
-    local sibling = keys == "SUPER + Super_R"
-    if not sibling then counts[description] = (counts[description] or 0) + 1 end
+    counts[description] = (counts[description] or 0) + 1
     local saved = prefs["bind:" .. description .. "-" .. counts[description]]
     if saved then
-        if sibling then return end
         keys = saved:match("|(.+)$") or keys
         options.release = false
     end
@@ -70,10 +68,6 @@ local function bind(description, keys, dispatcher, options)
 end
 
 -- Custom keybinds
--- Open the Waybar launcher when Super is released on its own.
-for _, key in ipairs({"Super_L", "Super_R"}) do
-    bind("Open applications", mainMod .. " + " .. key, hl.dsp.exec_cmd(menu), { release = true })
-end
 
 bind("Session menu", mainMod .. " + R", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots session"))
 bind("Firefox", mainMod .. " + F", hl.dsp.exec_cmd("firefox"))
@@ -89,7 +83,7 @@ bind("Capture and annotate", mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.conf
 
 -- Desktop controls
 bind("Display settings", mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings displays"))
-bind("HyprDots Settings", mainMod .. " + comma", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings"))
+bind("HyprDots Settings", mainMod .. " + I", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings"))
 bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings shortcuts"))
 bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots overview"))
 bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots quick"))
@@ -104,7 +98,6 @@ bind("Log out", mainMod .. " + M", hl.dsp.exec_cmd("if command -v hyprshutdown >
 bind("File manager", mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 bind("Toggle floating", mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 bind("Applications", mainMod .. " + D", hl.dsp.exec_cmd(menu))
-bind("Toggle pseudo-tiling", mainMod .. " + I", hl.dsp.window.pseudo())
 bind("Change split direction", mainMod .. " + J", hl.dsp.layout("togglesplit"))
 
 bind("Kitty", mainMod .. " + Q", hl.dsp.exec_cmd("kitty"))

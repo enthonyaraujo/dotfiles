@@ -278,7 +278,7 @@ fn install(src: &Path, base: &Path, state: &Path, exe: &Path) -> Result<PathBuf>
         }
     }
     println!(
-        "Deployed {} files. Sign into Hyprland and press Super + comma.",
+        "Deployed {} files. Sign into Hyprland and press Super + I.",
         manifest.len()
     );
     Ok(backup)
