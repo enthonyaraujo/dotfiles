@@ -10,7 +10,7 @@ mode="${1:-area}"
 
 # Verify required utilities are installed
 if ! command -v grim &>/dev/null || ! command -v slurp &>/dev/null || ! command -v wl-copy &>/dev/null; then
-    notify-send -u critical -a "Screenshot" "Missing Tools" "Please install: sudo apt install grim slurp wl-clipboard swappy"
+    notify-send -u critical -a "Screenshot" "Missing Tools" "Install grim, slurp and wl-clipboard with your distribution’s package manager."
     exit 1
 fi
 

@@ -114,9 +114,9 @@ class Quick(Panel):
         group.add(row)
 
     def slider(self, name, icon, level, minimum, fn):
-        row = Adw.ActionRow()
-        line = Gtk.Box(spacing=12, hexpand=True)
+        line = Gtk.Box(spacing=12, hexpand=True, height_request=54, margin_start=16, margin_end=16)
         line.append(Gtk.Image.new_from_icon_name(icon))
+        line.append(Gtk.Label(label=name, xalign=0, width_chars=10))
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, minimum, 100, 1)
         scale.set_value(level)
         scale.set_tooltip_text(name)
@@ -130,8 +130,7 @@ class Quick(Panel):
         scale.connect("value-changed", changed)
         line.append(scale)
         line.append(label)
-        row.add_suffix(line)
-        self.rows.add(row)
+        self.rows.add(line)
 
     def volume(self):
         sink = "@DEFAULT_AUDIO_SINK@"

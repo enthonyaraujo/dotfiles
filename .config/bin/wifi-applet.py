@@ -474,9 +474,11 @@ class WifiApplet(Gtk.Window):
         return handler
 
     def on_disconnect(self, ssid):
-        subprocess.run(["nmcli", "connection", "down", "id", ssid], stderr=subprocess.DEVNULL)
-        subprocess.run(["nmcli", "device", "disconnect", "wlan0"], stderr=subprocess.DEVNULL)
-        subprocess.run(["notify-send", "-a", "Wi-Fi", "Wi-Fi", f"Disconnected from '{ssid}'."])
+        result = subprocess.run(["nmcli", "connection", "down", "id", ssid], capture_output=True)
+        if result.returncode:
+            notify_error("Could not disconnect this Wi-Fi profile. Check Network Settings.")
+        else:
+            subprocess.run(["notify-send", "-a", "Wi-Fi", "Wi-Fi", f"Disconnected from '{ssid}'."])
         GLib.timeout_add(500, self.rebuild_ui)
 
     def on_toggle_wifi(self, btn):

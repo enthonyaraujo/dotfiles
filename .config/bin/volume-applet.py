@@ -216,7 +216,7 @@ class AudioApplet(Gtk.Window):
         main_box.pack_start(self.btn_mic, False, False, 0)
 
         # Pavucontrol button
-        self.btn_pavu, _ = make_action_btn("   Full Audio Mixer (Pavucontrol)", self.on_pavu_clicked)
+        self.btn_pavu, _ = make_action_btn("   Advanced Sound Settings", self.on_pavu_clicked)
         main_box.pack_start(self.btn_pavu, False, False, 0)
 
         # Audio Sinks

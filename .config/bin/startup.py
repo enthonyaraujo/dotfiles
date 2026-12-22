@@ -24,9 +24,9 @@ def set_enabled(ident, enabled):
 if __name__ == "__main__":
     from gi.repository import GLib
     for ident in sorted(entries()):
-        app = Gio.DesktopAppInfo.new(ident)
-        if app:
-            try:
+        try:
+            app = Gio.DesktopAppInfo.new(ident)
+            if app:
                 app.launch([], None)
-            except GLib.Error as error:
-                print(f"Cannot start {ident}: {error.message}")
+        except (GLib.Error, TypeError) as error:
+            print(f"Cannot start {ident}: {error}")
