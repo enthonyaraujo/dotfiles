@@ -14,6 +14,7 @@ mod displays;
 mod dock;
 mod launcher;
 mod menu;
+mod mixer;
 mod night;
 mod panels;
 mod quick;

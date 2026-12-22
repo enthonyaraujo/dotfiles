@@ -75,3 +75,7 @@ window.switcher, window.switcher > contents { background: transparent; box-shado
 .switch-strip button.selected { border-color: %(accent)s; background: %(surface0)s; }
 .switch-strip label { font-size: 14px; font-weight: 600; }
 .switch-strip picture { background: %(base)s; border-radius: 7px; }
+
+.mixer-track { padding: 10px 14px 6px; }
+.mixer-track + .mixer-track { border-top: 1px solid alpha(%(text)s, 0.12); }
+.mixer-track .numeric { font-variant-numeric: tabular-nums; font-size: 12px; }

@@ -9,17 +9,19 @@ fn slider(g: &adw::PreferencesGroup, name: &str, value: f64, cb: fn(u32) -> Resu
     let r = row(g, name, "");
     r.add_suffix(&scale(value, cb));
 }
-pub fn scale(value: f64, cb: fn(u32) -> Result<()>) -> gtk::Scale {
+pub fn scale(value: f64, cb: impl Fn(u32) -> Result<()> + 'static) -> gtk::Scale {
     let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0., 100., 1.);
     scale.set_hexpand(true);
     scale.set_width_request(140);
     scale.set_value(value);
+    let cb = std::rc::Rc::new(cb);
     let timer = std::rc::Rc::new(std::cell::RefCell::new(None::<glib::SourceId>));
     scale.connect_value_changed(move |s| {
         if let Some(id) = timer.take() {
             id.remove()
         }
         let pending = timer.clone();
+        let cb = cb.clone();
         let value = s.value().round() as u32;
         // Avoid spawning a process for every motion event.
         let id = glib::timeout_add_local_once(Duration::from_millis(65), move || {
@@ -54,12 +56,6 @@ pub fn set_volume(p: u32) -> Result<()> {
 }
 pub fn mute(on: bool) -> Result<()> {
     simple(&["wpctl", "set-mute", SINK, if on { "1" } else { "0" }])
-}
-pub fn volume(g: &adw::PreferencesGroup) {
-    if let Some((v, muted)) = audio() {
-        slider(g, "Volume", v, set_volume);
-        switch(g, "Mute speakers", muted, mute);
-    }
 }
 pub fn dnd(g: &adw::PreferencesGroup) {
     if let Ok(s) = run(&["dunstctl", "is-paused"]) {
@@ -534,8 +530,8 @@ pub fn show(w: &Win, page: &adw::PreferencesPage, mode: &str) -> Result<()> {
             });
         }
         "volume" => {
+            mixer::show(page);
             let g = group(page, "", "");
-            volume(&g);
             if let Ok(m) = run(&["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]) {
                 switch(&g, "Mute microphone", m.contains("MUTED"), |on| {
                     simple(&[

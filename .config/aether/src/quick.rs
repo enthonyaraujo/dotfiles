@@ -75,7 +75,7 @@ fn header(w: &Win, battery: Option<&(u8, String)>) -> gtk::WindowHandle {
     gtk::WindowHandle::builder().child(&line).build()
 }
 
-fn level(icon: &gtk::Button, scale: gtk::Scale, name: &str) -> gtk::Box {
+pub fn level(icon: &gtk::Button, scale: gtk::Scale, name: &str) -> gtk::Box {
     let line = gtk::Box::new(Horizontal, 10);
     icon.add_css_class("flat");
     line.append(icon);
@@ -112,11 +112,11 @@ fn levels(w: &Win) -> gtk::Box {
                 Ok(())
             },
         );
-        list.append(&level(
-            &b,
-            applets::scale(vol, applets::set_volume),
-            "Volume",
-        ));
+        let line = level(&b, applets::scale(vol, applets::set_volume), "Volume");
+        let mixer = icon("go-next-symbolic", "Volume mixer", navigate(w, "volume"));
+        mixer.add_css_class("flat");
+        line.append(&mixer);
+        list.append(&line);
     }
     if let Some(light) = applets::brightness_value() {
         let b = round(
@@ -233,7 +233,7 @@ fn home(w: &Win) -> gtk::ScrolledWindow {
             "volume",
             "Audio",
             "audio-speakers-symbolic",
-            "Devices",
+            "Volume mixer",
             None,
         ),
         0,
@@ -340,6 +340,7 @@ mod tests {
             ("Wi-Fi settings", "wifi"),
             ("Bluetooth settings", "bluetooth"),
             ("Audio settings", "volume"),
+            ("Volume mixer", "volume"),
             ("Battery settings", "power"),
             ("Power off, restart or log out", "session"),
         ] {
