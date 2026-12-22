@@ -371,9 +371,15 @@ fn keys_for(id: &str) -> &'static [&'static str] {
         _ => &[],
     }
 }
-fn controls(g: &adw::PreferencesGroup, id: &str, start: usize, names: &[&str]) -> Result<()> {
+fn controls(
+    values: &std::collections::BTreeMap<String, V>,
+    g: &adw::PreferencesGroup,
+    id: &str,
+    start: usize,
+    names: &[&str],
+) -> Result<()> {
     for (&key, name) in keys_for(id)[start..].iter().zip(names) {
-        let val = config::current(key)?;
+        let val = values[key].clone();
         if let Some(v) = val.as_bool() {
             switch(g, name, v, move |v| config::apply(&[(key, json!(v))]));
             continue;
@@ -448,6 +454,7 @@ fn edit(g: &adw::PreferencesGroup, title: &str, file: &'static str) {
     });
 }
 fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
+    let values = config::snapshot(keys_for(id))?;
     match id {
         "appearance" => {
             theme_grid(
@@ -470,16 +477,14 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "When hidden, move the pointer to the bottom center to reveal the dock.",
             ))?;
             if has("hyprsunset") {
-                night::controls(
-                    &group(
-                        page,
-                        "Display color",
-                        "Schedules use local time. The Quick Settings switch selects manual On or Off.",
-                    ),
-                    false,
-                );
+                night::controls(&group(
+                    page,
+                    "Display color",
+                    "Schedules use local time. The Quick Settings switch selects manual On or Off.",
+                ));
             }
             controls(
+                &values,
                 &group(page, "Window style", ""),
                 id,
                 0,
@@ -494,6 +499,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
         }
         "windows" => {
             controls(
+                &values,
                 &group(
                     page,
                     "Tiling",
@@ -515,6 +521,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "Swipe horizontally with three fingers. Use Super + 1–0 to jump directly.",
             );
             controls(
+                &values,
                 &g,
                 id,
                 5,
@@ -528,6 +535,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
         }
         "input" => {
             controls(
+                &values,
                 &group(page, "Mouse", ""),
                 id,
                 0,
@@ -538,9 +546,10 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 .iter()
                 .any(|d| d["name"] == "pixa3848:00-093a:3848-touchpad")
             {
-                controls(&g, id, 2, &["Touchpad speed", "Scrolling speed"])?;
+                controls(&values, &g, id, 2, &["Touchpad speed", "Scrolling speed"])?;
             }
             controls(
+                &values,
                 &g,
                 id,
                 4,
@@ -553,7 +562,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "Input",
                 "Press Super + Space to cycle through enabled layouts.",
             );
-            let current = config::current("input:kb_layout")?;
+            let current = values["input:kb_layout"].clone();
             combo(
                 &g,
                 "Keyboard layout",
@@ -570,7 +579,13 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                     ])
                 },
             );
-            controls(&g, id, 2, &["Repeat delay (ms)", "Repeat rate (keys/s)"])?;
+            controls(
+                &values,
+                &g,
+                id,
+                2,
+                &["Repeat delay (ms)", "Repeat rate (keys/s)"],
+            )?;
             link(w, &g, "Keyboard shortcuts", "", "shortcuts");
             let g = group(
                 page,

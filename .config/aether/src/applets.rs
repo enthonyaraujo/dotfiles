@@ -58,8 +58,14 @@ pub fn mute(on: bool) -> Result<()> {
     simple(&["wpctl", "set-mute", SINK, if on { "1" } else { "0" }])
 }
 pub fn dnd(g: &adw::PreferencesGroup) {
-    if let Ok(s) = run(&["dunstctl", "is-paused"]) {
-        switch(g, "Do not disturb", s == "true", |on| {
+    show_dnd(g, dnd_state());
+}
+pub fn dnd_state() -> Option<bool> {
+    run(&["dunstctl", "is-paused"]).ok().map(|s| s == "true")
+}
+pub fn show_dnd(g: &adw::PreferencesGroup, state: Option<bool>) {
+    if let Some(paused) = state {
+        switch(g, "Do not disturb", paused, |on| {
             simple(&["dunstctl", "set-paused", &on.to_string()])
         });
     }
@@ -77,6 +83,14 @@ fn property(service: &str, key: &str) -> Result<V> {
     Ok(data["data"].clone())
 }
 pub fn profiles(g: &adw::PreferencesGroup) {
+    show_profiles(g, profile_state());
+}
+pub struct Profiles {
+    service: &'static str,
+    choices: Vec<String>,
+    index: usize,
+}
+pub fn profile_state() -> Option<Profiles> {
     for service in [
         "org.freedesktop.UPower.PowerProfiles",
         "net.hadess.PowerProfiles",
@@ -93,34 +107,50 @@ pub fn profiles(g: &adw::PreferencesGroup) {
                 continue;
             };
             let choices = options.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-            let names = options
-                .iter()
-                .map(|&s| match s {
-                    "power-saver" => "Power saver",
-                    "balanced" => "Balanced",
-                    "performance" => "Performance",
-                    _ => s,
-                })
-                .collect::<Vec<_>>();
-            combo(g, "Power profile", &names, index, move |i| {
-                simple(&[
-                    "busctl",
-                    "set-property",
-                    service,
-                    &format!("/{}", service.replace('.', "/")),
-                    service,
-                    "ActiveProfile",
-                    "s",
-                    &choices[i],
-                ])?;
-                ensure!(
-                    property(service, "ActiveProfile")? == choices[i],
-                    "Power profile did not change"
-                );
-                Ok(())
+            return Some(Profiles {
+                service,
+                choices,
+                index,
             });
-            return;
         }
+    }
+    None
+}
+pub fn show_profiles(g: &adw::PreferencesGroup, state: Option<Profiles>) {
+    if let Some(Profiles {
+        service,
+        choices,
+        index,
+    }) = state
+    {
+        let labels = choices.clone();
+        let names = labels
+            .iter()
+            .map(|s| match s.as_str() {
+                "power-saver" => "Power saver",
+                "balanced" => "Balanced",
+                "performance" => "Performance",
+                _ => s.as_str(),
+            })
+            .collect::<Vec<_>>();
+        combo(g, "Power profile", &names, index, move |i| {
+            simple(&[
+                "busctl",
+                "set-property",
+                service,
+                &format!("/{}", service.replace('.', "/")),
+                service,
+                "ActiveProfile",
+                "s",
+                &choices[i],
+            ])?;
+            ensure!(
+                property(service, "ActiveProfile")? == choices[i],
+                "Power profile did not change"
+            );
+            Ok(())
+        });
+        return;
     }
     row(
         g,

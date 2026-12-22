@@ -98,6 +98,10 @@ pub fn current(k: &str) -> Result<V> {
         return Ok(read()?.remove(k).unwrap_or(json!(default)));
     }
     let d: V = serde_json::from_str(&run(&["hyprctl", "-j", "getoption", k])?)?;
+    option_value(k, &d)
+}
+
+fn option_value(k: &str, d: &V) -> Result<V> {
     if let Some(css) = d["css"].as_str() {
         return Ok(json!(
             css.split_whitespace()
@@ -111,6 +115,52 @@ pub fn current(k: &str) -> Result<V> {
         .find_map(|f| d.get(*f).cloned())
         .with_context(|| format!("Unsupported option {k}"))
 }
+fn decode_batch(data: &str) -> Result<Prefs> {
+    serde_json::Deserializer::from_str(data)
+        .into_iter::<V>()
+        .map(|entry| {
+            let d = entry?;
+            let k = d["option"].as_str().context("Missing option name")?;
+            Ok((k.to_string(), option_value(k, &d)?))
+        })
+        .collect()
+}
+
+// Page keys are static, never user input. Older compositors can fall back to individual reads.
+pub fn snapshot(keys: &[&str]) -> Result<Prefs> {
+    let batch = keys
+        .iter()
+        .filter(|k| !k.starts_with("touchpad_"))
+        .map(|k| format!("j/getoption {k}"))
+        .collect::<Vec<_>>()
+        .join(" ; ");
+    let mut values = Prefs::new();
+    if !batch.is_empty() {
+        values = run(&["hyprctl", "--batch", &batch])
+            .and_then(|raw| decode_batch(&raw))
+            .unwrap_or_default();
+    }
+    for &key in keys {
+        if !values.contains_key(key) {
+            values.insert(key.to_owned(), current(key)?);
+        }
+    }
+    Ok(values)
+}
+
+#[test]
+fn batch_keys_and_types() -> Result<()> {
+    let data = decode_batch(
+        r#"{"option":"general:gaps_in","css":"4 4 4 4"}
+
+{"option":"animations:enabled","bool":false}"#,
+    )?;
+    assert_eq!(data["general:gaps_in"], 4);
+    assert_eq!(data["animations:enabled"], false);
+    assert!(decode_batch("unknown command").is_err());
+    Ok(())
+}
+
 pub fn check() -> Result<()> {
     let e = run(&["hyprctl", "configerrors"])?;
     ensure!(e.is_empty(), "{e}");

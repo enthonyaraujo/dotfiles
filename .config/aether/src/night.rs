@@ -62,34 +62,39 @@ fn save(mode: Option<usize>, temp: Option<usize>) -> Result<()> {
     }
     Ok(())
 }
-pub fn controls(g: &adw::PreferencesGroup, quick: bool) {
+pub fn quick_state() -> Option<bool> {
+    if !has("hyprsunset") || !has("systemctl") {
+        return None;
+    }
+    let (mode, _) = read().ok()?;
+    let hour = glib::DateTime::now_local().map_or(0, |d| d.hour() as u8);
+    Some(
+        active(mode, hour)
+            && run(&["systemctl", "--user", "is-active", "--quiet", "hyprsunset"]).is_ok(),
+    )
+}
+pub fn quick_switch(g: &adw::PreferencesGroup, on: bool) {
+    switch(g, "Night light", on, |b| save(Some(b as usize), None));
+}
+pub fn controls(g: &adw::PreferencesGroup) {
     if !has("hyprsunset") || !has("systemctl") {
         return;
     }
     let (mode, temp) = match read() {
         Ok(v) => v,
         Err(e) => {
-            if !quick {
-                row(g, "Night light", &e.to_string());
-            }
+            row(g, "Night light", &e.to_string());
             return;
         }
     };
-    if quick {
-        let hour = glib::DateTime::now_local().map_or(0, |d| d.hour() as u8);
-        let on = active(mode, hour)
-            && run(&["systemctl", "--user", "is-active", "--quiet", "hyprsunset"]).is_ok();
-        switch(g, "Night light", on, |b| save(Some(b as usize), None));
-    } else {
-        combo(g, "Night light", &MODES, mode, |i| save(Some(i), None));
-        combo(
-            g,
-            "Color temperature",
-            &["3000 K", "3500 K", "4000 K", "4500 K", "5000 K"],
-            temp,
-            |i| save(None, Some(i)),
-        );
-    }
+    combo(g, "Night light", &MODES, mode, |i| save(Some(i), None));
+    combo(
+        g,
+        "Color temperature",
+        &["3000 K", "3500 K", "4000 K", "4500 K", "5000 K"],
+        temp,
+        |i| save(None, Some(i)),
+    );
 }
 #[cfg(test)]
 mod tests {

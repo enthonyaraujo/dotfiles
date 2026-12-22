@@ -91,9 +91,9 @@ pub fn level(icon: &gtk::Button, scale: gtk::Scale, name: &str) -> gtk::Box {
     line
 }
 
-fn levels(w: &Win) -> gtk::Box {
+fn levels(w: &Win, audio: Option<(f64, bool)>, brightness: Option<f64>) -> gtk::Box {
     let list = gtk::Box::new(Vertical, 4);
-    if let Some((vol, muted)) = applets::audio() {
+    if let Some((vol, muted)) = audio {
         let weak = w.downgrade();
         let b = round(
             if muted {
@@ -118,7 +118,7 @@ fn levels(w: &Win) -> gtk::Box {
         line.append(&mixer);
         list.append(&line);
     }
-    if let Some(light) = applets::brightness_value() {
+    if let Some(light) = brightness {
         let b = round(
             "display-brightness-symbolic",
             "Brightness & power settings",
@@ -199,62 +199,89 @@ fn home(w: &Win) -> gtk::ScrolledWindow {
     outer.add_css_class("quick-content");
     let batteries = applets::batteries();
     outer.append(&header(w, batteries.first()));
-    outer.append(&levels(w));
-    let grid = gtk::Grid::builder()
-        .column_homogeneous(true)
-        .row_homogeneous(true)
-        .column_spacing(10)
-        .row_spacing(10)
-        .build();
-    for (i, (kind, label, symbol)) in [
-        ("wifi", "Wi-Fi", "network-wireless-symbolic"),
-        ("bluetooth", "Bluetooth", "bluetooth-active-symbolic"),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let state = applets::wireless_state(kind).ok();
-        let caption = match state {
-            Some(true) => "On",
-            Some(false) => "Off",
-            None => "Unavailable",
+    let spinner = gtk::Spinner::builder().spinning(true).vexpand(true).build();
+    outer.append(&spinner);
+    let weak = w.downgrade();
+    let container = outer.downgrade();
+    glib::spawn_future_local(async move {
+        // Submit all independent reads before awaiting any of them.
+        let audio = gio::spawn_blocking(applets::audio);
+        let light = gio::spawn_blocking(applets::brightness_value);
+        let wifi = gio::spawn_blocking(|| applets::wireless_state("wifi").ok());
+        let bluetooth = gio::spawn_blocking(|| applets::wireless_state("bluetooth").ok());
+        let profiles = gio::spawn_blocking(applets::profile_state);
+        let dnd = gio::spawn_blocking(applets::dnd_state);
+        let night = gio::spawn_blocking(night::quick_state);
+        let audio = audio.await.ok().flatten();
+        let light = light.await.ok().flatten();
+        let radios = [wifi.await.ok().flatten(), bluetooth.await.ok().flatten()];
+        let profiles = profiles.await.ok().flatten();
+        let dnd = dnd.await.ok().flatten();
+        let night = night.await.ok().flatten();
+        let (Some(window), Some(outer)) = (weak.upgrade(), container.upgrade()) else {
+            return;
         };
+        let w = &window;
+        outer.remove(&spinner);
+        outer.append(&levels(w, audio, light));
+        let grid = gtk::Grid::builder()
+            .column_homogeneous(true)
+            .row_homogeneous(true)
+            .column_spacing(10)
+            .row_spacing(10)
+            .build();
+        for (i, (kind, label, symbol)) in [
+            ("wifi", "Wi-Fi", "network-wireless-symbolic"),
+            ("bluetooth", "Bluetooth", "bluetooth-active-symbolic"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let state = radios[i];
+            let caption = match state {
+                Some(true) => "On",
+                Some(false) => "Off",
+                None => "Unavailable",
+            };
+            grid.attach(
+                &tile(w, kind, label, symbol, caption, state),
+                i as i32,
+                0,
+                1,
+                1,
+            );
+        }
         grid.attach(
-            &tile(w, kind, label, symbol, caption, state),
-            i as i32,
+            &tile(
+                w,
+                "volume",
+                "Audio",
+                "audio-speakers-symbolic",
+                "Volume mixer",
+                None,
+            ),
             0,
             1,
             1,
+            1,
         );
-    }
-    grid.attach(
-        &tile(
-            w,
-            "volume",
-            "Audio",
-            "audio-speakers-symbolic",
-            "Volume mixer",
-            None,
-        ),
-        0,
-        1,
-        1,
-        1,
-    );
-    let state = batteries.first().map_or("AC power", |(_, s)| s.as_str());
-    grid.attach(
-        &tile(w, "power", "Battery", "battery-good-symbolic", state, None),
-        1,
-        1,
-        1,
-        1,
-    );
-    outer.append(&grid);
-    let prefs = adw::PreferencesGroup::new();
-    applets::profiles(&prefs);
-    applets::dnd(&prefs);
-    night::controls(&prefs, true);
-    outer.append(&prefs);
+        let state = batteries.first().map_or("AC power", |(_, s)| s.as_str());
+        grid.attach(
+            &tile(w, "power", "Battery", "battery-good-symbolic", state, None),
+            1,
+            1,
+            1,
+            1,
+        );
+        outer.append(&grid);
+        let prefs = adw::PreferencesGroup::new();
+        applets::show_profiles(&prefs, profiles);
+        applets::show_dnd(&prefs, dnd);
+        if let Some(on) = night {
+            night::quick_switch(&prefs, on)
+        }
+        outer.append(&prefs);
+    });
     gtk::ScrolledWindow::builder()
         .child(&outer)
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -350,6 +377,13 @@ mod tests {
                     .emit_clicked();
                 Ok(())
             };
+            let start = std::time::Instant::now();
+            while find_button(w.upcast_ref(), tip).is_none()
+                && start.elapsed() < Duration::from_secs(4)
+            {
+                glib::MainContext::default().iteration(false);
+                std::thread::sleep(Duration::from_millis(2));
+            }
             click(tip)?;
             assert_eq!(w.widget_name(), format!("panel-quick-{section}"));
             click("Refresh")?;
