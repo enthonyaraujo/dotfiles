@@ -42,7 +42,11 @@ fn run(args: &[&str]) -> Result<String> {
         o.status.success(),
         "{} failed: {}",
         args[0],
-        String::from_utf8_lossy(&o.stderr).trim()
+        if args[0] == "bluetoothctl" && o.stderr.iter().all(u8::is_ascii_whitespace) {
+            String::from_utf8_lossy(&o.stdout).trim().to_owned()
+        } else {
+            String::from_utf8_lossy(&o.stderr).trim().to_owned()
+        }
     );
     Ok(String::from_utf8(o.stdout)?.trim().to_owned())
 }

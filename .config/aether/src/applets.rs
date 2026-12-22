@@ -220,10 +220,61 @@ pub fn set_wireless(kind: &str, on: bool) -> Result<()> {
     let state = if on { "on" } else { "off" };
     match kind {
         "wifi" => simple(&["nmcli", "radio", "wifi", state]),
-        "bluetooth" => simple(&["bluetoothctl", "power", state]),
+        "bluetooth" if on => enable_bluetooth(simple),
+        "bluetooth" => simple(&["bluetoothctl", "power", "off"]),
         _ => bail!("Unknown radio"),
     }
 }
+fn enable_bluetooth(mut execute: impl FnMut(&[&str]) -> Result<()>) -> Result<()> {
+    let power = &["bluetoothctl", "power", "on"];
+    let blocked = |err: &anyhow::Error| err.to_string().contains("org.bluez.Error.Blocked");
+    match execute(power) {
+        Err(err) if blocked(&err) => (),
+        result => return result,
+    }
+    execute(&["rfkill", "unblock", "bluetooth"])
+        .context("Bluetooth is blocked. Check rfkill permissions or airplane mode.")?;
+    // The laptop radio and the adapter can report the change separately.
+    for _ in 0..5 {
+        std::thread::sleep(Duration::from_millis(100));
+        match execute(power) {
+            Err(err) if blocked(&err) => continue,
+            result => return result,
+        }
+    }
+    bail!("Bluetooth is still blocked. Check the hardware switch or airplane mode.")
+}
+
+#[test]
+fn bluetooth_unblocks_only_after_bluez_reports_a_block() {
+    let mut calls = Vec::new();
+    enable_bluetooth(|args| {
+        calls.push(args.join(" "));
+        if calls.len() == 1 {
+            bail!("Failed to set power on: org.bluez.Error.Blocked");
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(
+        calls,
+        [
+            "bluetoothctl power on",
+            "rfkill unblock bluetooth",
+            "bluetoothctl power on"
+        ]
+    );
+    let mut attempts = 0;
+    assert!(
+        enable_bluetooth(|_| {
+            attempts += 1;
+            bail!("No default controller available");
+        })
+        .is_err()
+    );
+    assert_eq!(attempts, 1);
+}
+
 fn wifi(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     let g = group(page, "", "");
     let on = wireless_state("wifi")?;
