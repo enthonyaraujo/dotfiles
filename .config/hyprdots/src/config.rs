@@ -197,10 +197,12 @@ pub fn preview(win: &Win, output: &str, spec: String) -> Result<()> {
         parts[0], parts[1], parts[2]
     );
     check()?;
-    let mut child = Command::new(env::current_exe()?)
+    // The installer may have replaced the binary while Settings was open.
+    let mut child = Command::new("/proc/self/exe")
         .arg("display-guard")
         .stdin(std::process::Stdio::piped())
-        .spawn()?;
+        .spawn()
+        .context("Could not start the display rollback guard")?;
     let pipe = std::cell::RefCell::new(child.stdin.take());
     std::thread::spawn(move || {
         let _ = child.wait();
