@@ -122,6 +122,11 @@ def theme_menu():
         script = os.path.expanduser("~/.config/bin/switch-theme-mode.sh")
         subprocess.run([script, keys[result]], check=True)
 
+def system_update():
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "system-update.py")
+    subprocess.Popen(["kitty", "--hold", "-e", script])
+
+
 def menu_main():
     keys = (
         "   Hyprland Wiki",
@@ -143,7 +148,7 @@ def menu_main():
         config_menu,
         "sh -c 'TERMINAL=kitty kitty --start-as maximized --hold -e btop'",
         system_menu,
-        "sh -c 'TERMINAL=kitty kitty --hold -e sudo pacman -Syu'",
+        system_update,
         "sh -c 'TERMINAL=kitty kitty --hold -e fastfetch'",
     )
     
