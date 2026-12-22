@@ -48,9 +48,26 @@ fn open(app: &Option<gio::AppInfo>) -> Result<()> {
         .launch(&[], None::<&gio::AppLaunchContext>)?;
     Ok(())
 }
-fn populate(bar: &gtk::Box, apps: &[gio::AppInfo]) -> Result<()> {
-    let cfg = config()?;
-    let clients = query("clients")?;
+// Keep geometry, focus and workspace changes out of the button identity.
+fn button_key(cfg: &V, clients: &V) -> V {
+    let windows = list(clients)
+        .iter()
+        .filter(|c| {
+            c["mapped"] == true
+                && !text(&c["class"]).starts_with("io.aether.")
+                && panels::address(text(&c["address"]))
+        })
+        .map(|c| json!([c["class"], c["address"]]))
+        .collect::<Vec<_>>();
+    json!([
+        cfg["pinned"],
+        cfg["icon_size"],
+        cfg["show_launcher"],
+        cfg["show_running"],
+        windows
+    ])
+}
+fn populate(bar: &gtk::Box, apps: &[gio::AppInfo], cfg: &V, clients: &V) {
     let size = cfg["icon_size"].as_i64().unwrap_or(34).clamp(16, 80) as i32;
     let mut entries = list(&cfg["pinned"])
         .iter()
@@ -64,7 +81,7 @@ fn populate(bar: &gtk::Box, apps: &[gio::AppInfo]) -> Result<()> {
             )
         })
         .collect::<Vec<_>>();
-    for c in list(&clients) {
+    for c in list(clients) {
         let class = text(&c["class"]);
         let addr = text(&c["address"]);
         if c["mapped"] != true || class.starts_with("io.aether.") || !panels::address(addr) {
@@ -155,7 +172,6 @@ fn populate(bar: &gtk::Box, apps: &[gio::AppInfo]) -> Result<()> {
         }
         bar.append(&b);
     }
-    Ok(())
 }
 // Keep the Wayland surface at its natural size. A collapsed dock only
 // receives pointer events on the six logical pixels at the screen edge.
@@ -169,64 +185,86 @@ fn visibility(bar: &gtk::Box, shown: bool) {
     let rect = gtk::cairo::RectangleInt::new(0, surface.height() - h, surface.width(), h);
     surface.set_input_region(&gtk::cairo::Region::create_rectangle(&rect));
 }
-fn align(bar: &gtk::Box) {
-    let result = (|| -> Result<()> {
+fn align(bar: &gtk::Box, cfg: &V, clients: &V) -> Result<()> {
+    let Some(c) = list(clients)
+        .iter()
+        .find(|c| c["class"] == "io.aether.Dock")
+    else {
+        return Ok(());
+    };
+    let monitors = query("monitors")?;
+    let m = list(&monitors)
+        .iter()
+        .find(|m| m["id"] == c["monitor"])
+        .context("Dock monitor")?;
+    let dim =
+        |k: &str| (m[k].as_f64().unwrap_or_default() / m["scale"].as_f64().unwrap_or(1.)) as i64;
+    let width = c["size"][0].as_i64().unwrap_or_default();
+    let height = c["size"][1].as_i64().unwrap_or_default();
+    let occupied = list(clients).iter().any(|client| {
+        client["mapped"] == true
+            && client["hidden"] != true
+            && client["class"] != "io.aether.Dock"
+            && client["workspace"]["id"] == m["activeWorkspace"]["id"]
+    });
+    let hide = cfg["autohide"] == true && occupied;
+    if hide {
+        bar.add_css_class("autohide")
+    } else {
+        bar.remove_css_class("autohide")
+    }
+    visibility(bar, !hide || bar.has_css_class("hovered"));
+    let x = m["x"].as_i64().unwrap_or_default() + (dim("width") - width) / 2;
+    let y = m["y"].as_i64().unwrap_or_default() + dim("height") - height;
+    let addr = text(&c["address"]);
+    if panels::address(addr) && (c["at"][0] != x || c["at"][1] != y) {
+        dispatch(&format!(
+            "window.move({{x={x},y={y},window=\"address:{addr}\"}})"
+        ))?;
+    }
+    Ok(())
+}
+
+struct Dock {
+    apps: Vec<gio::AppInfo>,
+    key: std::cell::RefCell<V>,
+    pending: Cell<bool>,
+}
+impl Dock {
+    fn refresh(&self, bar: &gtk::Box) -> Result<()> {
         let clients = query("clients")?;
-        let Some(c) = list(&clients)
-            .iter()
-            .find(|c| c["class"] == "io.aether.Dock")
-        else {
-            return Ok(());
-        };
-        let monitors = query("monitors")?;
-        let m = list(&monitors)
-            .iter()
-            .find(|m| m["id"] == c["monitor"])
-            .context("Dock monitor")?;
-        let dim = |k: &str| {
-            (m[k].as_f64().unwrap_or_default() / m["scale"].as_f64().unwrap_or(1.)) as i64
-        };
-        let width = c["size"][0].as_i64().unwrap_or_default();
-        let height = c["size"][1].as_i64().unwrap_or_default();
-        let occupied = list(&clients).iter().any(|client| {
-            client["mapped"] == true
-                && client["hidden"] != true
-                && client["class"] != "io.aether.Dock"
-                && client["workspace"]["id"] == m["activeWorkspace"]["id"]
+        let cfg = config()?;
+        let key = button_key(&cfg, &clients);
+        if *self.key.borrow() != key {
+            populate(bar, &self.apps, &cfg, &clients);
+            self.key.replace(key);
+        }
+        align(bar, &cfg, &clients)
+    }
+    fn schedule(self: &Rc<Self>, bar: &gtk::Box) {
+        if self.pending.replace(true) {
+            return;
+        }
+        let dock = self.clone();
+        let weak = bar.downgrade();
+        glib::timeout_add_local_once(Duration::from_millis(130), move || {
+            dock.pending.set(false);
+            if let Some(bar) = weak.upgrade() {
+                report(dock.refresh(&bar))
+            }
         });
-        let hide = config()?["autohide"] == true && occupied;
-        if hide {
-            bar.add_css_class("autohide")
-        } else {
-            bar.remove_css_class("autohide")
-        }
-        visibility(bar, !hide || bar.has_css_class("hovered"));
-        let x = m["x"].as_i64().unwrap_or_default() + (dim("width") - width) / 2;
-        let y = m["y"].as_i64().unwrap_or_default() + dim("height") - height;
-        let addr = text(&c["address"]);
-        if panels::address(addr) {
-            dispatch(&format!(
-                "window.move({{x={x},y={y},window=\"address:{addr}\"}})"
-            ))?;
-        }
-        Ok(())
-    })();
-    if let Err(e) = result {
-        eprintln!("{e}")
     }
 }
-fn schedule(bar: &gtk::Box, apps: Rc<Vec<gio::AppInfo>>, pending: Rc<Cell<bool>>) {
-    if pending.replace(true) {
-        return;
-    }
-    let weak = bar.downgrade();
-    glib::timeout_add_local_once(Duration::from_millis(130), move || {
-        pending.set(false);
-        if let Some(bar) = weak.upgrade() {
-            report(populate(&bar, &apps));
-            align(&bar);
-        }
-    });
+#[test]
+fn layout_does_not_rebuild_buttons() {
+    let cfg = json!({"show_running":true});
+    let mut clients = json!([{"class":"test","address":"0xabc","mapped":true}]);
+    let key = button_key(&cfg, &clients);
+    clients[0]["workspace"] = json!({"id":4});
+    clients[0]["at"] = json!([10, 50]);
+    assert_eq!(key, button_key(&cfg, &clients));
+    clients[0]["mapped"] = json!(false);
+    assert_ne!(key, button_key(&cfg, &clients));
 }
 pub fn show(w: &Win) -> Result<()> {
     w.set_decorated(false);
@@ -235,8 +273,12 @@ pub fn show(w: &Win) -> Result<()> {
     w.set_resizable(false);
     w.add_css_class("dock");
     let bar = gtk::Box::new(Horizontal, 2);
-    let apps = Rc::new(gio::AppInfo::all());
-    populate(&bar, &apps)?;
+    let dock = Rc::new(Dock {
+        apps: gio::AppInfo::all(),
+        key: Default::default(),
+        pending: Cell::new(false),
+    });
+    dock.refresh(&bar)?;
     w.set_content(Some(&bar));
     {
         let motion = gtk::EventControllerMotion::new();
@@ -265,20 +307,36 @@ pub fn show(w: &Win) -> Result<()> {
         motion.connect_leave(move |_| collapse());
         w.add_controller(motion);
     }
-    let items = bar.clone();
-    glib::timeout_add_local_once(Duration::from_millis(130), move || align(&items));
-    let pending = Rc::new(Cell::new(false));
+    // Window dimensions arrive after GTK lays out a changed set of buttons.
+    let layout = dock.clone();
+    let weak = bar.downgrade();
+    w.connect_realize(move |w| {
+        if let Some(surface) = w.surface() {
+            let previous = Cell::new((0, 0));
+            let weak = weak.clone();
+            let layout = layout.clone();
+            surface.connect_layout(move |_, width, height| {
+                if previous.replace((width, height)) != (width, height)
+                    && let Some(bar) = weak.upgrade()
+                {
+                    layout.schedule(&bar);
+                }
+            });
+        }
+    });
     for file in ["dock/dock.json", "theme.mode"] {
         let monitor = gio::File::for_path(path(file))
             .monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)?;
         let weak = w.downgrade();
         let bar = bar.clone();
-        let apps = apps.clone();
-        let pending = pending.clone();
+        let dock = dock.clone();
         monitor.connect_changed(move |_, _, _, _| {
             if let Some(w) = weak.upgrade() {
-                report(settings::style(&w));
-                schedule(&bar, apps.clone(), pending.clone())
+                if file == "theme.mode" {
+                    report(settings::style(&w));
+                } else {
+                    dock.schedule(&bar)
+                }
             }
         });
         w.connect_destroy(move |_| {
@@ -309,7 +367,7 @@ pub fn show(w: &Win) -> Result<()> {
                         | b"configreloaded"
                 )
             {
-                schedule(&bar, apps.clone(), pending.clone());
+                dock.schedule(&bar);
             }
         }
     });
