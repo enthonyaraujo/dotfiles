@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-exec "$HOME/.config/bin/hyprdots" wifi "$@"
+exec "$HOME/.config/bin/aether" wifi "$@"

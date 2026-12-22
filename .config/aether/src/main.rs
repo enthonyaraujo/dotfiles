@@ -60,7 +60,7 @@ fn launch(args: &[&str]) -> Result<()> {
 }
 fn notify(e: impl std::fmt::Display) {
     eprintln!("{e}");
-    let _ = spawn(&["notify-send", "-u", "critical", "HyprDots", &e.to_string()]);
+    let _ = spawn(&["notify-send", "-u", "critical", "Aether", &e.to_string()]);
 }
 fn report(r: Result<()>) {
     if let Err(e) = r {
@@ -236,7 +236,7 @@ fn gui(mode: &str) -> Result<()> {
         _ => bail!("Unknown component: {mode}"),
     };
     let app = adw::Application::builder()
-        .application_id(format!("io.hyprdots.{id}"))
+        .application_id(format!("io.aether.{id}"))
         .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
         .build();
     app.connect_startup(|app| {
@@ -288,7 +288,7 @@ fn gui(mode: &str) -> Result<()> {
             } else {
                 let w = Win::builder()
                     .application(app)
-                    .title(format!("HyprDots {id}"))
+                    .title(format!("Aether {id}"))
                     .build();
                 let keys = gtk::EventControllerKey::new();
                 let weak = w.downgrade();
@@ -335,7 +335,7 @@ fn gui(mode: &str) -> Result<()> {
     let args = env::args().collect::<Vec<_>>();
     ensure!(
         app.run_with_args(&args) == glib::ExitCode::SUCCESS,
-        "HyprDots {id} could not open"
+        "Aether {id} could not open"
     );
     Ok(())
 }

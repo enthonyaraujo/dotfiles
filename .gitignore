@@ -14,10 +14,10 @@
 # Inside .config, ignore all non-versioned programs
 /.config/*
 
-# Only managed hyprdots configurations
+# Only managed aether configurations
 !/.config/bin/
-!/.config/hyprdots/
-/.config/bin/hyprdots
+!/.config/aether/
+/.config/bin/aether
 /.config/bin/theme-picker.rasi
 !/.config/dock/
 !/.config/dunst/
@@ -47,6 +47,6 @@ __pycache__/
 
 # Per-user desktop preferences
 /.config/hypr/startup.json
-/.config/hypr/.hyprdots-welcome
+/.config/hypr/.aether-welcome
 
 /.config/hypr/hyprsunset.conf

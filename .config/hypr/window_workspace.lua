@@ -43,24 +43,24 @@
 
 -- Native desktop applets stay above the tiled windows.
 hl.window_rule({
-    name  = "hyprdots-applets",
-    match = { class = "^io[.]hyprdots[.](Volume|Wifi|Bluetooth|Power|Session)$" },
+    name  = "aether-applets",
+    match = { class = "^io[.]aether[.](Volume|Wifi|Bluetooth|Power|Session)$" },
     float = true,
     pin   = true,
     move  = "monitor_w-window_w-12 36",
 })
 
 hl.window_rule({
-    name   = "hyprdots-centered",
-    match  = { class = "^io[.]hyprdots[.](Calendar|Wallpaper|Displays)$" },
+    name   = "aether-centered",
+    match  = { class = "^io[.]aether[.](Calendar|Wallpaper|Displays)$" },
     float  = true,
     pin    = true,
     center = true,
 })
 
 hl.window_rule({
-    name     = "hyprdots-dock",
-    match    = { class = "^io[.]hyprdots[.]Dock$" },
+    name     = "aether-dock",
+    match    = { class = "^io[.]aether[.]Dock$" },
     float    = true,
     pin      = true,
     no_focus = true,
@@ -79,22 +79,22 @@ hl.window_rule({
 
 -- Transient controls must not rearrange the tiled windows they describe.
 hl.window_rule({
-    name = "hyprdots-overview",
-    match = { class = "^io[.]hyprdots[.]Overview$" },
+    name = "aether-overview",
+    match = { class = "^io[.]aether[.]Overview$" },
     float = true,
     center = true,
 })
 
 hl.window_rule({
-    name = "hyprdots-quick",
-    match = { class = "^io[.]hyprdots[.]Quick$" },
+    name = "aether-quick",
+    match = { class = "^io[.]aether[.]Quick$" },
     float = true,
     move = "monitor_w-window_w-12 36",
 })
 
 hl.window_rule({
-    name = "hyprdots-launcher",
-    match = { class = "^io[.]hyprdots[.](Launcher|Switcher|Themes|Clipboard)$" },
+    name = "aether-launcher",
+    match = { class = "^io[.]aether[.](Launcher|Switcher|Themes|Clipboard)$" },
     float = true,
     center = true,
 })

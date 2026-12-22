@@ -9,7 +9,7 @@ use std::{
     process::{Command, Stdio},
 };
 
-const EXE: &str = env!("CARGO_BIN_EXE_hyprdots");
+const EXE: &str = env!("CARGO_BIN_EXE_aether");
 fn stub(file: &Path, cmd: &str) -> Result<()> {
     fs::write(file, format!("#!/bin/sh\n{cmd}\n"))?;
     fs::set_permissions(file, fs::Permissions::from_mode(0o700))?;
@@ -19,7 +19,7 @@ fn stub(file: &Path, cmd: &str) -> Result<()> {
 #[test]
 fn native_selectors() {
     let keys = include_str!("../../hypr/input_keybinds.lua");
-    assert!(keys.contains("hyprdots switcher"));
+    assert!(keys.contains("aether switcher"));
     for source in [
         keys,
         include_str!("../../bin/switch-theme-mode.sh"),
@@ -137,15 +137,10 @@ fn waybar_modules() -> Result<()> {
     let modules = cfg["group/quick"]["modules"].as_array().unwrap();
     let right = cfg["modules-right"].as_array().unwrap();
     assert_eq!(right.last().unwrap(), "group/quick");
-    for item in [
-        "network",
-        "wireplumber",
-        "battery",
-        "custom/power",
-    ] {
+    for item in ["network", "wireplumber", "battery", "custom/power"] {
         assert!(modules.iter().any(|v| v == item));
         assert!(!right.iter().any(|v| v == item));
-        assert_eq!(cfg[item]["on-click"], "$HOME/.config/bin/hyprdots quick");
+        assert_eq!(cfg[item]["on-click"], "$HOME/.config/bin/aether quick");
     }
     assert!(serde_json::from_str::<Unique>(r#"{"foo":{"k":1,"k":2}}"#).is_err());
     Ok(())
@@ -160,7 +155,7 @@ fn launcher_and_status_modules() -> Result<()> {
     let cfg: serde_json::Value = serde_json::from_str(&raw)?;
     assert_eq!(
         cfg["custom/launcher"]["on-click"],
-        "$HOME/.config/bin/hyprdots launcher"
+        "$HOME/.config/bin/aether launcher"
     );
     for key in ["memory", "cpu", "custom/gpu"] {
         assert!(cfg.get(key).is_none());

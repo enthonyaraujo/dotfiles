@@ -67,7 +67,7 @@ fn populate(bar: &gtk::Box, apps: &[gio::AppInfo]) -> Result<()> {
     for c in list(&clients) {
         let class = text(&c["class"]);
         let addr = text(&c["address"]);
-        if c["mapped"] != true || class.starts_with("io.hyprdots.") || !panels::address(addr) {
+        if c["mapped"] != true || class.starts_with("io.aether.") || !panels::address(addr) {
             continue;
         }
         let app = identify(class, apps);
@@ -174,7 +174,7 @@ fn align(bar: &gtk::Box) {
         let clients = query("clients")?;
         let Some(c) = list(&clients)
             .iter()
-            .find(|c| c["class"] == "io.hyprdots.Dock")
+            .find(|c| c["class"] == "io.aether.Dock")
         else {
             return Ok(());
         };
@@ -191,7 +191,7 @@ fn align(bar: &gtk::Box) {
         let occupied = list(&clients).iter().any(|client| {
             client["mapped"] == true
                 && client["hidden"] != true
-                && client["class"] != "io.hyprdots.Dock"
+                && client["class"] != "io.aether.Dock"
                 && client["workspace"]["id"] == m["activeWorkspace"]["id"]
         });
         let hide = config()?["autohide"] == true && occupied;

@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-exec "$HOME/.config/bin/hyprdots" volume "$@"
+exec "$HOME/.config/bin/aether" volume "$@"

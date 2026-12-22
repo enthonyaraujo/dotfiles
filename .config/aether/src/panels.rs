@@ -202,7 +202,7 @@ fn overview(w: &Win, head: &adw::HeaderBar, view: &adw::ToolbarView) -> Result<(
         .filter(|c| {
             c["mapped"] == true
                 && c["workspace"]["id"].as_i64().unwrap_or_default() > 0
-                && c["class"] != "io.hyprdots.Overview"
+                && c["class"] != "io.aether.Overview"
                 && address(text(&c["address"]))
         })
         .cloned()

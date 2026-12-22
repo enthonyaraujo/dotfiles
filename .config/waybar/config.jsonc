@@ -55,7 +55,7 @@
     "format": "{:%b %d | %H:%M}",
     //"format-alt": "{:L%d/%m/%Y}",
     "tooltip-format": "<big>{:%Y %B}</big>\n<tt><big>{calendar}</big></tt>",
-    "on-click": "$HOME/.config/bin/hyprdots calendar"
+    "on-click": "$HOME/.config/bin/aether calendar"
     },
 
     "wireplumber": {
@@ -64,8 +64,8 @@
         "format-icons": ["󰕿", "󰖀", "󰕾"],
         "max-volume": 100,
         "scroll-step": 5,
-        "on-click": "$HOME/.config/bin/hyprdots quick",
-        "on-click-right": "$HOME/.config/bin/hyprdots advanced sound",
+        "on-click": "$HOME/.config/bin/aether quick",
+        "on-click-right": "$HOME/.config/bin/aether advanced sound",
         "tooltip-format": "Volume: {volume}%"
     },
 
@@ -80,7 +80,7 @@
             "critical": 10
         },
         "tooltip": true,
-        "on-click": "$HOME/.config/bin/hyprdots quick",
+        "on-click": "$HOME/.config/bin/aether quick",
         "tooltip-format": "{capacity}%"
     },
 
@@ -118,8 +118,8 @@
     //"return-type": "json",
       "format": "",
       "interval": "once",
-      "on-click": "$HOME/.config/bin/hyprdots launcher",
-      "on-click-right": "$HOME/.config/bin/hyprdots overview",
+      "on-click": "$HOME/.config/bin/aether launcher",
+      "on-click-right": "$HOME/.config/bin/aether overview",
       "tooltip": true
     },
  
@@ -161,12 +161,12 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}",
         "tooltip-format-ethernet": "Ethernet: {ipaddr}",
         "tooltip-format-disconnected": "Network disconnected",
-        "on-click": "$HOME/.config/bin/hyprdots quick"
+        "on-click": "$HOME/.config/bin/aether quick"
     },
 
     "custom/power": {
         "format": "󰐥",
-        "on-click": "$HOME/.config/bin/hyprdots quick",
+        "on-click": "$HOME/.config/bin/aether quick",
         "tooltip-format": "Quick Settings · Power & session"
     }
 }

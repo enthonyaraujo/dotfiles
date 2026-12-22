@@ -11,7 +11,7 @@ const TEMPS: [u16; 5] = [3000, 3500, 4000, 4500, 5000];
 
 fn render(mode: usize, temp: usize) -> String {
     let (start, end) = HOURS[mode];
-    let mut s = format!("# HyprDots night light {mode} {temp}\n");
+    let mut s = format!("# Aether night light {mode} {temp}\n");
     if mode != 1 {
         s += &format!("profile {{\n    time = {end:02}:00\n    identity = true\n}}\n");
     }

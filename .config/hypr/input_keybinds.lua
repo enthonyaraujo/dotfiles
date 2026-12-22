@@ -26,10 +26,10 @@ hl.config({
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 hl.gesture({ fingers = 3, direction = "up", action = function()
-    hl.exec_cmd("$HOME/.config/bin/hyprdots overview")
+    hl.exec_cmd("$HOME/.config/bin/aether overview")
 end })
 hl.gesture({ fingers = 3, direction = "down", action = function()
-    hl.exec_cmd("gapplication action io.hyprdots.Overview close")
+    hl.exec_cmd("gapplication action io.aether.Overview close")
 end })
 
 -- GRAPHICS TABLET AND PER-DEVICE TOUCHPAD
@@ -51,7 +51,7 @@ local mainMod = "SUPER"
 
 local terminal = terminal or "kitty"
 local fileManager = fileManager or "dolphin"
-local menu = menu or "$HOME/.config/bin/hyprdots launcher"
+local menu = menu or "$HOME/.config/bin/aether launcher"
 
 -- The shortcut guide reads the live descriptions from hyprctl binds.
 local counts = {}
@@ -69,7 +69,7 @@ end
 
 -- Custom keybinds
 
-bind("Session menu", mainMod .. " + R", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots session"))
+bind("Session menu", mainMod .. " + R", hl.dsp.exec_cmd("$HOME/.config/bin/aether session"))
 bind("Firefox", mainMod .. " + F", hl.dsp.exec_cmd("firefox"))
 bind("Visual Studio Code", mainMod .. " + O", hl.dsp.exec_cmd("code"))
 bind("ZapZap", mainMod .. " + Z", hl.dsp.exec_cmd("flatpak run com.rtosta.zapzap"))
@@ -82,13 +82,13 @@ bind("Capture screen", "SHIFT + Print", hl.dsp.exec_cmd("~/.config/bin/screensho
 bind("Capture and annotate", mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.config/bin/screenshot.sh edit"))
 
 -- Desktop controls
-bind("Display settings", mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings displays"))
-bind("HyprDots Settings", mainMod .. " + I", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings"))
-bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings shortcuts"))
-bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots overview"))
-bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots quick"))
-bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots clipboard"))
-bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots switcher"))
+bind("Display settings", mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.config/bin/aether settings displays"))
+bind("Aether Settings", mainMod .. " + I", hl.dsp.exec_cmd("$HOME/.config/bin/aether settings"))
+bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/aether settings shortcuts"))
+bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/aether overview"))
+bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/aether quick"))
+bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/aether clipboard"))
+bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/aether switcher"))
 bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 
 -- Default system and window keybinds

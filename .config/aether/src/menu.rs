@@ -72,7 +72,7 @@ pub fn advanced(panel: &str) -> Result<()> {
         Ok(())
     }
 }
-const UNIT: &str = "hyprdots-clipboard.service";
+const UNIT: &str = "aether-clipboard.service";
 pub fn supported() -> bool {
     env::var_os("XDG_RUNTIME_DIR").is_some()
         && [
@@ -102,7 +102,7 @@ pub fn enable(b: bool) -> Result<()> {
             "-p",
             "Requisite=graphical-session.target",
             "-p",
-            "RuntimeDirectory=hyprdots-clipboard",
+            "RuntimeDirectory=aether-clipboard",
             "-p",
             "RuntimeDirectoryMode=0700",
             "-p",
@@ -121,7 +121,7 @@ pub fn enable(b: bool) -> Result<()> {
     Ok(())
 }
 fn history(action: &str) -> Result<Command> {
-    let db = format!("{}/hyprdots-clipboard/db", env::var("XDG_RUNTIME_DIR")?);
+    let db = format!("{}/aether-clipboard/db", env::var("XDG_RUNTIME_DIR")?);
     Ok(cmd(&[
         "cliphist",
         "-db-path",
@@ -147,7 +147,7 @@ pub fn entries() -> Result<Vec<String>> {
         .collect())
 }
 pub fn copy(entry: &str) -> Result<()> {
-    let db = format!("{}/hyprdots-clipboard/db", env::var("XDG_RUNTIME_DIR")?);
+    let db = format!("{}/aether-clipboard/db", env::var("XDG_RUNTIME_DIR")?);
     let bytes = pipe(
         &["cliphist", "-db-path", &db, "-max-items", "50", "decode"],
         format!("{entry}\n").as_bytes(),

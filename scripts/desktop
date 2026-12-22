@@ -7,4 +7,4 @@ case "$1" in
     check|install|restore) ;;
     *) echo "Usage: $0 check | install | restore snapshot-NAME" >&2; exit 2 ;;
 esac
-exec cargo run --locked --release --manifest-path .config/hyprdots/Cargo.toml -- "$@"
+exec cargo run --locked --release --manifest-path .config/aether/Cargo.toml -- "$@"

@@ -622,7 +622,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
         "welcome" => {
             let g = group(
                 page,
-                "Welcome to HyprDots",
+                "Welcome to Aether",
                 "Windows tile automatically. Open two apps to try a split, then hold Super and drag with the left button to move or the right button to resize.",
             );
             action(&g, "Open applications", "Super + D", || {
@@ -646,7 +646,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
             action(&g, "Hyprland Wiki", "", || {
                 spawn(&["xdg-open", "https://wiki.hypr.land"])
             });
-            let _ = fs::remove_file(path("hypr/.hyprdots-welcome"));
+            let _ = fs::remove_file(path("hypr/.aether-welcome"));
         }
         "advanced" => {
             let g = group(page, "System", "");
@@ -683,7 +683,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
             }
             action(&g, "Check Hyprland configuration", "", || {
                 config::check()?;
-                spawn(&["notify-send", "HyprDots", "Configuration OK"])
+                spawn(&["notify-send", "Aether", "Configuration OK"])
             });
             let g = group(
                 page,

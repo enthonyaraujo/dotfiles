@@ -46,7 +46,7 @@ hl.on("monitor.added", function()
     pending = hl.timer(function()
         pending = nil
         if #hl.get_monitors() > 1 then
-            hl.exec_cmd("$HOME/.config/bin/hyprdots displays")
+            hl.exec_cmd("$HOME/.config/bin/aether displays")
         end
     end, { timeout = 600, type = "oneshot" })
 end)

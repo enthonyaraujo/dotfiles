@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 
 type Prefs = BTreeMap<String, V>;
 const HEADER: &str =
-    "-- Managed by HyprDots Settings. Edit the base modules for custom rules.\nreturn {\n";
+    "-- Managed by Aether Settings. Edit the base modules for custom rules.\nreturn {\n";
 pub const LAYOUTS: [(&str, &str, &str); 5] = [
     ("Brazil + US", "br,us", "abnt2,intl"),
     ("US + Brazil", "us,br", "intl,abnt2"),
@@ -318,7 +318,7 @@ mod tests {
 
     #[test]
     fn persist_reset_and_rollback() -> Result<()> {
-        let dir = env::temp_dir().join(format!("hyprdots-test-{}", glib::uuid_string_random()));
+        let dir = env::temp_dir().join(format!("aether-test-{}", glib::uuid_string_random()));
         fs::create_dir(&dir)?;
         let file = dir.join("prefs.lua");
         let original = render(&Prefs::new())?;
@@ -346,7 +346,7 @@ mod tests {
 
     #[test]
     fn startup_entries() -> Result<()> {
-        let dir = env::temp_dir().join(format!("hyprdots-test-{}", glib::uuid_string_random()));
+        let dir = env::temp_dir().join(format!("aether-test-{}", glib::uuid_string_random()));
         fs::create_dir(&dir)?;
         let file = dir.join("startup.json");
         let id = "example.desktop";

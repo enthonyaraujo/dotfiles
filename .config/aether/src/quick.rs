@@ -327,7 +327,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires a running GTK desktop with HyprDots themes"]
+    #[ignore = "Requires a running GTK desktop with Aether themes"]
     fn navigate_quick_settings() -> Result<()> {
         gtk::test_synced(check_navigation)
     }

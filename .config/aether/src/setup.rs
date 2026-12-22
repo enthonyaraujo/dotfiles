@@ -18,8 +18,8 @@ const COMPONENTS: &[&str] = &[
     "wallpapers",
     "waybar",
 ];
-const LAUNCHER: &str = "bin/hyprdots";
-const WELCOME: &str = "hypr/.hyprdots-welcome";
+const LAUNCHER: &str = "bin/aether";
+const WELCOME: &str = "hypr/.aether-welcome";
 type Manifest = BTreeMap<String, (Option<String>, String)>;
 
 fn check() -> Result<()> {
@@ -286,14 +286,14 @@ fn install(src: &Path, base: &Path, state: &Path, exe: &Path) -> Result<PathBuf>
 
 pub fn execute(args: &[String]) -> Result<()> {
     let base = path("");
-    let state = glib::home_dir().join(".local/state/hyprdots");
+    let state = glib::home_dir().join(".local/state/aether");
     match args {
         [cmd] if cmd == "check" => check(),
         [cmd] if cmd == "install" => {
             let src = env::current_dir()?.join(".config").canonicalize()?;
             ensure!(
-                src.join("hyprdots/Cargo.toml").is_file(),
-                "Run from the HyprDots checkout"
+                src.join("aether/Cargo.toml").is_file(),
+                "Run from the Aether checkout"
             );
             check()?;
             install(&src, &base, &state, &env::current_exe()?)?;

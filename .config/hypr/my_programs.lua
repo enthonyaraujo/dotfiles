@@ -11,7 +11,7 @@ hl.config({
 -- Default applications
 terminal = "kitty"
 fileManager = "nautilus"
-menu = "$HOME/.config/bin/hyprdots launcher"
+menu = "$HOME/.config/bin/aether launcher"
 editor = "nano"
 -- Autostart programs on hyprland.start event
 hl.on("hyprland.start", function()
@@ -22,9 +22,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("dunst")
-    hl.exec_cmd('"$HOME/.config/bin/hyprdots" startup')
+    hl.exec_cmd('"$HOME/.config/bin/aether" startup')
 
-    hl.exec_cmd('test ! -f "$HOME/.config/hypr/.hyprdots-welcome" || "$HOME/.config/bin/hyprdots" settings welcome')
+    hl.exec_cmd('test ! -f "$HOME/.config/hypr/.aether-welcome" || "$HOME/.config/bin/aether" settings welcome')
 
     -- Automount (if available)
     hl.exec_cmd("command -v udiskie >/dev/null 2>&1 && udiskie -A")

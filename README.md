@@ -1,23 +1,25 @@
-# HyprDots
+# Aether Desktop
+
+*The simplicity of a desktop. The power of tiling.*
 
 Hyprland dotfiles with Waybar, five themes and a launcher and settings panel built in Rust with GTK4.
 
-![HyprDots desktop](preview/desktop.png)
+![Aether desktop](preview/desktop.png)
 
 ## Install
 
 Use a separate checkout. You’ll need Hyprland with Lua support, Rust (edition 2024), Cargo, pkg-config and development files for GTK 4.12+ and libadwaita 1.6+.
 
 ```bash
-git clone https://github.com/enthonyaraujo/hyprdots.git ~/hyprdots
-cd ~/hyprdots
+git clone https://github.com/enthonyaraujo/aether-desktop.git ~/aether-desktop
+cd ~/aether-desktop
 ./scripts/desktop check
 ./scripts/desktop install
 ```
 
 Sign in to Hyprland and press **Super + I** to open Settings.
 
-The installer copies files to `~/.config` and saves backups in `~/.local/state/hyprdots`. To undo the installation, run the restore command printed by the installer.
+The installer copies files to `~/.config` and saves backups in `~/.local/state/aether`. To undo the installation, run the restore command printed by the installer.
 
 ## Shortcuts
 

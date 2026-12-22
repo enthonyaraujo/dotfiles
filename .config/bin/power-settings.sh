@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-exec "$HOME/.config/bin/hyprdots" power "$@"
+exec "$HOME/.config/bin/aether" power "$@"

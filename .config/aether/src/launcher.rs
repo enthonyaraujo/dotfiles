@@ -69,7 +69,7 @@ fn items(mode: &str) -> Result<Vec<Item>> {
                     c["mapped"] == true
                         && c["hidden"] != true
                         && panels::address(text(&c["address"]))
-                        && c["class"] != "io.hyprdots.Dock"
+                        && c["class"] != "io.aether.Dock"
                 })
                 .collect::<Vec<_>>();
             windows.sort_by_key(|c| c["focusHistoryID"].as_u64().unwrap_or(u64::MAX));
