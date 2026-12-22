@@ -138,7 +138,7 @@ window#waybar {
     background-color: alpha(@sky, 0.22);
 }
 
-#network, #wireplumber, #battery, #custom-power {
+#network, #bluetooth, #wireplumber, #battery, #custom-power {
     min-width: 15px;
     padding: 0 4px;
     color: @text;

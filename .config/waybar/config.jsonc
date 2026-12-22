@@ -26,7 +26,7 @@
 
     "group/quick": {
         "orientation": "horizontal",
-        "modules": ["network", "wireplumber", "battery", "custom/power"]
+        "modules": ["network", "bluetooth", "wireplumber", "battery", "custom/power"]
     },
 
     "hyprland/workspaces": {
@@ -159,6 +159,15 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}",
         "tooltip-format-ethernet": "Ethernet: {ipaddr}",
         "tooltip-format-disconnected": "Network disconnected",
+        "on-click": "$HOME/.config/bin/aether quick"
+    },
+
+    "bluetooth": {
+        "format": "󰂯",
+        "format-off": "",
+        "format-disabled": "",
+        "format-no-controller": "",
+        "tooltip-format": "Bluetooth · {status}",
         "on-click": "$HOME/.config/bin/aether quick"
     },
 

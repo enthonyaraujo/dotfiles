@@ -137,7 +137,11 @@ fn waybar_modules() -> Result<()> {
     let modules = cfg["group/quick"]["modules"].as_array().unwrap();
     let right = cfg["modules-right"].as_array().unwrap();
     assert_eq!(right.last().unwrap(), "group/quick");
-    for item in ["network", "wireplumber", "battery", "custom/power"] {
+    assert_eq!(cfg["bluetooth"]["format"], "󰂯");
+    for key in ["format-off", "format-disabled", "format-no-controller"] {
+        assert_eq!(cfg["bluetooth"][key], "");
+    }
+    for item in ["network", "bluetooth", "wireplumber", "battery", "custom/power"] {
         assert!(modules.iter().any(|v| v == item));
         assert!(!right.iter().any(|v| v == item));
         assert_eq!(cfg[item]["on-click"], "$HOME/.config/bin/aether quick");
