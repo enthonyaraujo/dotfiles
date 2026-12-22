@@ -84,6 +84,7 @@ bind("HyprDots Settings", mainMod .. " + comma", hl.dsp.exec_cmd("$HOME/.config/
 bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py shortcuts"))
 bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/panels.py"))
 bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/panels.py quick"))
+bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/clipboard.py"))
 bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("rofi -show window -selected-row 1"))
 bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 

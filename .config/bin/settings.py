@@ -14,6 +14,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
+import clipboard
 import desktop_config as cfg
 from desktop_services import open_panel, power_profiles, set_profile
 
@@ -22,7 +23,7 @@ PAGES = {
     "windows": ("Tiling & Workspaces", "view-grid-symbolic", "gaps layout dwindle master focus gestures"),
     "displays": ("Displays", "video-display-symbolic", "monitor resolution scale refresh position"),
     "input": ("Mouse & Touchpad", "input-mouse-symbolic", "sensitivity acceleration scroll tap pointer"),
-    "keyboard": ("Keyboard", "input-keyboard-symbolic", "layout language typing repeat"),
+    "keyboard": ("Keyboard", "input-keyboard-symbolic", "layout language typing repeat clipboard history paste"),
     "shortcuts": ("Shortcuts", "preferences-desktop-keyboard-shortcuts-symbolic", "binds hotkeys gestures"),
     "devices": ("Sound & Connections", "audio-volume-high-symbolic", "audio microphone volume network wifi wi-fi bluetooth"),
     "power": ("Power & Notifications", "battery-good-symbolic", "battery profile do not disturb lock history brightness"),
@@ -355,6 +356,13 @@ class Settings(DesktopWindow):
         self.number("Repeat delay (ms)", "input:repeat_delay", 25)
         self.number("Repeat rate (keys/s)", "input:repeat_rate")
         self.action("Keyboard shortcuts", lambda: self.select("shortcuts"))
+
+        self.group("Clipboard", "Super + Shift + V opens recent text. Copied passwords can be included. "
+                   "Turning history off or ending the session clears this list.")
+        if clipboard.supported():
+            self.switch("Keep the last 50 text items this session", clipboard.active(), clipboard.set_enabled)
+        else:
+            self.rows.add(Adw.ActionRow(title="Requires systemd, wl-clipboard, cliphist and Rofi"))
 
     def page_shortcuts(self):
         self.group("Keyboard shortcuts", "From the current Hyprland session. Super is the Windows key.")
