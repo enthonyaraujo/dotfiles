@@ -150,10 +150,10 @@
       "tooltip": true
     },
     "custom/gpu": {
-      "exec": "~/.config/bin/gpu-usage.sh",
+      "exec": "exec ~/.config/bin/gpu-usage.sh --watch",
       "return-type": "json",
       "format": "GPU: {}",
-      "interval": 2,
+      "restart-interval": 5,
       "tooltip": true
     },
  
