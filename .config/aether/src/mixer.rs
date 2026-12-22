@@ -298,3 +298,28 @@ fn reads_stream_levels() {
     );
     assert!(stream(&json!({})).is_none());
 }
+
+#[test]
+#[ignore = "Requires a GTK session"]
+fn server_updates_do_not_write_back() {
+    gtk::test_synced(|| {
+        let writes = Rc::new(Cell::new(0));
+        let count = writes.clone();
+        let (slider, sync) = applets::synced_scale(10., move |level| {
+            count.set(level);
+            Ok(())
+        });
+        sync(50.);
+        assert_eq!(slider.value(), 50.);
+        let wait = || {
+            glib::MainContext::default().block_on(glib::timeout_future(Duration::from_millis(110)))
+        };
+        wait();
+        assert_eq!(writes.get(), 0);
+        slider.set_value(70.);
+        sync(20.);
+        wait();
+        assert_eq!(writes.get(), 70);
+        assert_eq!(slider.value(), 70.);
+    });
+}

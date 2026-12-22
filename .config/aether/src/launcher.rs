@@ -266,3 +266,43 @@ fn check_escape() -> Result<()> {
     assert!(closed.get());
     Ok(())
 }
+
+#[test]
+#[ignore = "Requires a GTK session"]
+fn filtered_selection_tracks_original_item() -> Result<()> {
+    gtk::test_synced(|| {
+        adw::init()?;
+        let w = Win::builder().build();
+        show(&w, "themes")?;
+        let search = w
+            .content()
+            .unwrap()
+            .first_child()
+            .and_downcast::<gtk::SearchEntry>()
+            .unwrap();
+        let list = search
+            .next_sibling()
+            .and_downcast::<gtk::ScrolledWindow>()
+            .unwrap()
+            .child()
+            .and_downcast::<gtk::ListView>()
+            .unwrap();
+        let model = list.model().and_downcast::<gtk::SingleSelection>().unwrap();
+        let total = model.n_items();
+        search.set_text("nothing-matches-this");
+        assert!(model.selected_item().is_none());
+        search.set_text("mocha");
+        assert_eq!(model.n_items(), 1);
+        let item = model.selected_item().unwrap();
+        assert!(
+            items("themes")?[item_index(&item)]
+                .title()
+                .contains("Mocha")
+        );
+        search.set_text("");
+        assert_eq!(model.n_items(), total);
+        assert_eq!(model.selected(), 0);
+        w.close();
+        Ok(())
+    })
+}
