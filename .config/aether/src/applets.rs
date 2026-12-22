@@ -500,6 +500,7 @@ fn wallpaper(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
         .collect::<Vec<_>>();
     files.sort();
     let current = fs::read_to_string(path("hypr/wallpaper.conf")).unwrap_or_default();
+    let mut jobs = Vec::new();
     for file in files {
         let Some(name) = file.file_name().and_then(|s| s.to_str()) else {
             continue;
@@ -507,9 +508,6 @@ fn wallpaper(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
         if name.contains(['\n', '\r', '#', '$', ',']) {
             continue;
         }
-        let Ok(pic) = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(&file, 320, 180, true) else {
-            continue;
-        };
         let weak = w.downgrade();
         let cfg = format!("$wallpaper_hyprland = $HOME/.config/wallpapers/{name}\n");
         let b = button("", move || {
@@ -524,7 +522,7 @@ fn wallpaper(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
             b.add_css_class("selected")
         }
         let v = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        let image = gtk::Picture::for_paintable(&gdk::Texture::for_pixbuf(&pic));
+        let image = gtk::Picture::new();
         image.set_size_request(190, 110);
         image.set_content_fit(gtk::ContentFit::Cover);
         v.append(&image);
@@ -532,9 +530,31 @@ fn wallpaper(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
         v.append(&label);
         b.set_child(Some(&v));
+        b.set_sensitive(false);
         grid.insert(&b, -1);
+        jobs.push((file, image.downgrade(), b.downgrade()));
     }
     group(page, "Choose a wallpaper", "").add(&grid);
+    glib::spawn_future_local(async move {
+        // One full-resolution decode at a time bounds peak memory.
+        let cache = glib::user_cache_dir().join("aether/wallpapers");
+        for (file, image, button) in jobs {
+            if image.upgrade().is_none() {
+                break;
+            }
+            let dir = cache.clone();
+            let result = gio::spawn_blocking(move || thumbnail::load(&file, &dir)).await;
+            let (Some(image), Some(button)) = (image.upgrade(), button.upgrade()) else {
+                break;
+            };
+            if let Ok(Ok(pic)) = result {
+                image.set_paintable(Some(&pic.texture()));
+                button.set_sensitive(true);
+            } else if let Some(parent) = button.parent() {
+                parent.set_visible(false)
+            }
+        }
+    });
     Ok(())
 }
 pub fn batteries() -> Vec<(u8, String)> {

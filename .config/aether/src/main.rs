@@ -22,6 +22,7 @@ mod settings;
 mod setup;
 mod shortcuts;
 mod switcher;
+mod thumbnail;
 mod update;
 
 fn path(name: &str) -> PathBuf {
