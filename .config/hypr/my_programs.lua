@@ -15,9 +15,7 @@ menu = "rofi -show drun -theme-str 'window { width: 500px; height: 600px; }'"
 editor = "nano"
 -- Autostart programs on hyprland.start event
 hl.on("hyprland.start", function()
-    -- Sync environment with systemd and D-Bus (required for portals & screen sharing)
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("$HOME/.config/bin/hypr-session.sh")
 
     -- Core daemons and bars
     hl.exec_cmd("waybar")

@@ -10,6 +10,7 @@ import re
 import json
 import signal
 import subprocess
+from desktop_services import notify_error, power_profiles, set_profile
 import warnings
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -159,13 +160,6 @@ def get_battery_info():
 
     return pct, state, health, icon
 
-def get_current_profile():
-    try:
-        res = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True)
-        return res.stdout.strip() or "balanced"
-    except Exception:
-        return "balanced"
-
 class PowerApplet(Gtk.Window):
     def __init__(self):
         super().__init__(type=Gtk.WindowType.TOPLEVEL)
@@ -185,7 +179,7 @@ class PowerApplet(Gtk.Window):
         self.get_style_context().add_class("applet-window")
 
         pct, state, health, icon = get_battery_info()
-        self.cur_profile = get_current_profile()
+        self.cur_profile, available = power_profiles()
 
         # Main layout
         main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -238,7 +232,11 @@ class PowerApplet(Gtk.Window):
             ("power-saver", "🌱   Profile: Power Saver"),
         ]
 
+        if not available:
+            main_box.pack_start(Gtk.Label(label="Power profiles unavailable"), False, False, 4)
         for p_code, p_title in profiles:
+            if p_code not in available:
+                continue
             btn = Gtk.Button()
             btn.set_can_focus(False)
             btn.get_style_context().add_class("action-btn")
@@ -265,9 +263,10 @@ class PowerApplet(Gtk.Window):
     def make_profile_handler(self, p_code, p_title):
         def handler(widget):
             try:
-                subprocess.run(["powerprofilesctl", "set", p_code])
-            except Exception:
-                pass
+                set_profile(p_code)
+            except RuntimeError as error:
+                notify_error(error)
+                return
             subprocess.run(["notify-send", "-a", "Power", "Power Profile", f"Mode '{p_code.capitalize()}' activated."])
             self.cur_profile = p_code
             for code, (btn, lbl, title) in self.profile_buttons.items():

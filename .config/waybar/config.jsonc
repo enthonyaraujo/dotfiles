@@ -67,7 +67,7 @@
         "max-volume": 100,
         "scroll-step": 5,
         "on-click": "$HOME/.config/bin/volume-menu.sh",
-        "on-click-right": "pavucontrol",
+        "on-click-right": "python3 $HOME/.config/bin/desktop_services.py sound",
         "tooltip-format": "Volume: {volume}%"
     },
 
@@ -104,24 +104,6 @@
 
     "cpu": {
         "format": "CPU: {usage}%"  //\uf4bc
-    },
-
-    "network": {
-        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-        "format-wifi": "{icon}  ↓{bandwidthDown} ↑{bandwidthUp}",
-        "format-ethernet": "󰈀  ↓{bandwidthDown} ↑{bandwidthUp}",
-        "format-disconnected": "󰤮",
-        "interval": 2
-    },
-
-    "bluetooth": {
-        "format": "\udb80\udcaf",
-        "format-disabled": "\udb80\udcb2",
-        "format-connected": "\udb80\udcb1",
-        "tooltip-format": "{controller_alias}\t{controller_address}",
-        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-        "on-click":"blueman-manager"
     },
 
     "hyprland/language": {

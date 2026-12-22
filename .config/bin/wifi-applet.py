@@ -9,6 +9,7 @@ import sys
 import json
 import signal
 import subprocess
+from desktop_services import notify_error, open_panel
 import threading
 import warnings
 
@@ -493,7 +494,11 @@ class WifiApplet(Gtk.Window):
         threading.Thread(target=rescan_worker, daemon=True).start()
 
     def on_open_settings(self, btn):
-        subprocess.Popen(["nm-connection-editor"])
+        try:
+            open_panel("wifi")
+        except (OSError, RuntimeError) as error:
+            notify_error(error)
+            return
         self.close_app()
 
     def on_key_press(self, widget, event):

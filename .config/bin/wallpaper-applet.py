@@ -98,7 +98,7 @@ def get_current_wallpaper():
                     if line.startswith("$wallpaper_hyprland"):
                         parts = line.split("=", 1)
                         if len(parts) == 2:
-                            return parts[1].strip()
+                            return os.path.expandvars(parts[1].strip())
         except Exception:
             pass
     return ""
@@ -326,7 +326,8 @@ class WallpaperApplet(Gtk.Window):
         # 1. Update Hyprland wallpaper.conf file
         try:
             with open(CONFIG_FILE, "w") as f:
-                f.write(f"$wallpaper_hyprland = {path}\n")
+                portable = str(path).replace(str(Path.home()) + "/", "$HOME/", 1)
+                f.write(f"$wallpaper_hyprland = {portable}\n")
         except Exception as e:
             print("Error updating config:", e)
 

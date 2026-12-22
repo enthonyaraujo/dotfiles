@@ -9,6 +9,7 @@ import sys
 import re
 import json
 import subprocess
+from desktop_services import notify_error, open_panel
 import signal
 import warnings
 
@@ -255,7 +256,11 @@ class AudioApplet(Gtk.Window):
         self.close_app()
 
     def on_pavu_clicked(self, btn):
-        subprocess.Popen(["pavucontrol"])
+        try:
+            open_panel("sound")
+        except (OSError, RuntimeError) as error:
+            notify_error(error)
+            return
         self.close_app()
 
     def on_sink_clicked(self, sid):

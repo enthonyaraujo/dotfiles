@@ -9,6 +9,7 @@ import sys
 import json
 import signal
 import subprocess
+from desktop_services import notify_error, open_panel
 import threading
 import warnings
 
@@ -326,7 +327,11 @@ class BluetoothApplet(Gtk.Window):
         GLib.timeout_add(400, self.rebuild_ui)
 
     def on_open_blueman(self, btn):
-        subprocess.Popen(["blueman-manager"])
+        try:
+            open_panel("bluetooth")
+        except (OSError, RuntimeError) as error:
+            notify_error(error)
+            return
         self.close_app()
 
     def on_scan_clicked(self, btn):

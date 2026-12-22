@@ -3,6 +3,7 @@
 import os
 import re
 import subprocess
+from desktop_services import power_profiles, set_profile
 import sys
 
 THEME_PATH = os.path.expanduser("~/.config/rofi/applet.rasi")
@@ -58,43 +59,22 @@ def get_battery_info():
 
     return pct, state, health
 
-def get_current_profile():
-    res = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True)
-    return res.stdout.strip()
-
 def main():
     pct, state, health = get_battery_info()
-    cur_profile = get_current_profile()
-    
-    perf_tag = " (Active)" if cur_profile == "performance" else ""
-    bal_tag = " (Active)" if cur_profile == "balanced" else ""
-    saver_tag = " (Active)" if cur_profile == "power-saver" else ""
-
-    info_str = f"󰁹   Battery: {pct}% [{state}]"
-    if health:
-        info_str += f" | {health}"
-
-    menu_options = [
-        f"⚡   Profile: Performance{perf_tag}",
-        f"🔋   Profile: Balanced{bal_tag}",
-        f"🌱   Profile: Power Saver{saver_tag}",
-    ]
-
-    choice = run_rofi(f"󰁹  {pct}%", menu_options)
-    if not choice:
+    active, profiles = power_profiles()
+    if not profiles:
+        notify("Power", "Power profiles unavailable", "critical")
         return
+    options = {p.replace("-", " ").title() + (" (Active)" if p == active else ""): p for p in profiles}
+    choice = run_rofi(f"󰁹  {pct}% · {state} {health}", list(options))
+    if choice in options:
+        try:
+            set_profile(options[choice])
+        except RuntimeError as error:
+            notify("Power", str(error), "critical")
+            return
+        notify("Power Profile", f"{options[choice]} activated.")
 
-    if "Performance" in choice:
-        subprocess.run(["powerprofilesctl", "set", "performance"])
-        notify("Power Profile", "Performance mode activated.")
-
-    elif "Balanced" in choice:
-        subprocess.run(["powerprofilesctl", "set", "balanced"])
-        notify("Power Profile", "Balanced mode activated.")
-
-    elif "Power Saver" in choice:
-        subprocess.run(["powerprofilesctl", "set", "power-saver"])
-        notify("Power Profile", "Power Saver mode activated.")
 
 if __name__ == "__main__":
     main()
