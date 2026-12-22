@@ -203,7 +203,7 @@ pub fn show(win: &Win, key: &str) -> Result<()> {
     win.set_content(Some(&split));
     let side = adw::ToolbarView::new();
     let head = adw::HeaderBar::new();
-    head.set_title_widget(Some(&adw::WindowTitle::new("HyprDots", "Settings")));
+    head.set_title_widget(Some(&adw::WindowTitle::new("Settings", "")));
     side.add_top_bar(&head);
     let v = gtk::Box::new(Vertical, 8);
     let search = gtk::SearchEntry::builder()
