@@ -9,27 +9,101 @@ fn visible_range(index: usize, len: usize, width: usize) -> std::ops::Range<usiz
     start..(start + width).min(len)
 }
 
-fn preview(image: &gtk::Picture, id: &str) {
+// grim emits a fixed P6 header. Share the raw RGB buffer with GDK instead
+// of encoding a JPEG in grim and decoding it on GTK's main thread.
+fn pixels(data: &[u8]) -> Option<(i32, i32, usize)> {
+    let mut parts = data.splitn(4, |b| *b == b'\n');
+    if parts.next()? != b"P6" {
+        return None;
+    }
+    let dimensions = std::str::from_utf8(parts.next()?).ok()?;
+    let (w, h) = dimensions.split_once(' ')?;
+    let (w, h) = (w.parse::<i32>().ok()?, h.parse::<i32>().ok()?);
+    if !(1..=8192).contains(&w) || !(1..=8192).contains(&h) || parts.next()? != b"255" {
+        return None;
+    }
+    let bytes = parts.next()?;
+    (bytes.len() == (w * h * 3) as usize).then_some((w, h, data.len() - bytes.len()))
+}
+fn preview(card: &gtk::Button, image: &gtk::Picture, id: &str) {
     if id.is_empty() || !id.bytes().all(|c| c.is_ascii_hexdigit()) {
         return;
     }
-    let image = image.downgrade();
     let id = id.to_owned();
-    glib::spawn_future_local(async move {
-        let result = gio::spawn_blocking(move || {
-            Command::new("timeout")
-                .args(["2", "grim", "-T", &id, "-s", "0.28", "-t", "jpeg", "-"])
-                .output()
-        })
-        .await;
-        if let Ok(Ok(out)) = result
-            && out.status.success()
-            && let Some(image) = image.upgrade()
-            && let Ok(texture) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(out.stdout))
+    let image = image.downgrade();
+    let pending = Rc::new(std::cell::RefCell::new(None::<gio::Subprocess>));
+    let active = pending.clone();
+    card.connect_unmap(move |_| {
+        if let Some(p) = active.take()
+            && p.identifier().is_some()
         {
-            image.set_paintable(Some(&texture));
+            p.force_exit()
         }
     });
+    card.connect_map(move |card| {
+        let card = card.downgrade();
+        let image = image.clone();
+        let id = id.clone();
+        let pending = pending.clone();
+        glib::spawn_future_local(async move {
+            // Skip captures on a quick Alt+Tab tap.
+            glib::timeout_future(Duration::from_millis(55)).await;
+            if !card.upgrade().is_some_and(|c| c.is_mapped())
+                || pending.borrow().is_some()
+                || !image.upgrade().is_some_and(|i| i.paintable().is_none())
+            {
+                return;
+            }
+            let argv = ["grim", "-T", &id, "-s", "0.28", "-t", "ppm", "-"];
+            let Ok(process) = gio::Subprocess::newv(
+                &argv.map(std::ffi::OsStr::new),
+                gio::SubprocessFlags::STDOUT_PIPE,
+            ) else {
+                return;
+            };
+            pending.replace(Some(process.clone()));
+            let weak = process.downgrade();
+            let timeout = glib::timeout_add_local_once(Duration::from_secs(2), move || {
+                if let Some(p) = weak.upgrade()
+                    && p.identifier().is_some()
+                {
+                    p.force_exit()
+                }
+            });
+            let result = process.communicate_future(None).await;
+            if glib::MainContext::default()
+                .find_source_by_id(&timeout)
+                .is_some()
+            {
+                timeout.remove()
+            }
+            if pending.borrow().as_ref() != Some(&process) {
+                return;
+            }
+            pending.take();
+            if let Ok((Some(data), _)) = result
+                && process.is_successful()
+                && let Some((w, h, start)) = pixels(&data)
+                && let Some(image) = image.upgrade()
+            {
+                let rgb = glib::Bytes::from_bytes(&data, start..);
+                image.set_paintable(Some(&gdk::MemoryTexture::new(
+                    w,
+                    h,
+                    gdk::MemoryFormat::R8g8b8,
+                    &rgb,
+                    w as usize * 3,
+                )));
+            }
+        });
+    });
+}
+
+#[test]
+fn validates_grim_rgb() {
+    assert_eq!(pixels(b"P6\n1 1\n255\n\n\x00\xff"), Some((1, 1, 11)));
+    assert_eq!(pixels(b"P6\n1 1\n255\n\x00"), None);
+    assert_eq!(pixels(b"P6\n0 1\n255\n"), None);
 }
 
 pub fn show(w: &Win, held: bool) -> Result<()> {
@@ -117,12 +191,8 @@ pub fn show(w: &Win, held: bool) -> Result<()> {
             report(panels::focus(&addr))
         });
         strip.append(&button);
-        cards.push((
-            button,
-            picture,
-            text(&c["stableId"]).to_owned(),
-            Cell::new(false),
-        ));
+        preview(&button, &picture, text(&c["stableId"]));
+        cards.push(button);
     }
     let cards = Rc::new(cards);
     let update = Rc::new({
@@ -131,15 +201,12 @@ pub fn show(w: &Win, held: bool) -> Result<()> {
         move |next: usize| {
             idx.set(next);
             let visible = visible_range(next, len, slots);
-            for (i, (b, image, id, requested)) in cards.iter().enumerate() {
+            for (i, b) in cards.iter().enumerate() {
                 b.set_visible(visible.contains(&i));
                 if i == next {
                     b.add_css_class("selected")
                 } else {
                     b.remove_css_class("selected")
-                }
-                if visible.contains(&i) && !requested.replace(true) {
-                    preview(image, id)
                 }
             }
         }
@@ -152,7 +219,7 @@ pub fn show(w: &Win, held: bool) -> Result<()> {
     w.add_action(&next);
     let accept = Rc::new({
         let idx = index.clone();
-        move || cards[idx.get()].0.emit_clicked()
+        move || cards[idx.get()].emit_clicked()
     });
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
