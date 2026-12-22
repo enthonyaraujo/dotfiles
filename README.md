@@ -42,7 +42,7 @@ button reveals the sidebar. Press **Ctrl + F** to find a setting.
 | Super or Super + D | Open applications, also available from the Waybar launcher |
 | Super + A | Quick Settings, also available from the status group in Waybar |
 | Super + Tab | Workspace overview, also available by right-clicking the launcher |
-| Alt + Tab | Rofi window switcher |
+| Alt + Tab | GTK4 window switcher |
 | Super + P | Displays with a 15-second preview |
 | Super + 1–0 | Switch workspace |
 | Super + Shift + 1–0 | Move the focused window |
@@ -109,10 +109,10 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 ## Features
 
 - **Custom Dash to Dock** — GTK4 dock with edge reveal, running app indicators, right-click pinning and the GTK4 application launcher
-- **Unified Theme Switcher** — Choose White, Dark, Dracula, Catppuccin Latte or Catppuccin Mocha (Waybar, Rofi, Kitty, Dunst, GTK, Dock, Hyprland borders, Btop)
+- **Unified Theme Switcher** — Choose White, Dark, Dracula, Catppuccin Latte or Catppuccin Mocha (Waybar, Kitty, Dunst, GTK, Dock, Hyprland borders, Btop)
 - **Wallpaper Picker** — GTK4 applet with 16:9 thumbnails for quick wallpaper switching
 - **Custom GTK Applets** — Wi-Fi, Bluetooth, Battery, Volume, Calendar and Session use Rust, gtk-rs and libadwaita
-- **Rofi** — Window switcher, theme picker and clipboard history
+- **GTK4 selectors** — Window switcher, theme picker and optional clipboard history. Press Esc to close even when searching.
 
 ---
 
@@ -154,7 +154,7 @@ installer builds the same executable before deploying files and includes it
 in the restore manifest. The executable and Cargo build directory stay local.
 
 The Waybar buttons and Hyprland shortcuts select a component by name. Try
-`quick`, `overview`, `launcher`, `themes`, `wallpaper`, `wifi`, `bluetooth`, `volume`,
+`quick`, `overview`, `launcher`, `switcher`, `themes`, `wallpaper`, `wifi`, `bluetooth`, `volume`,
 `power`, `calendar` or `session`. Run `~/.config/bin/hyprdots dock` to
 toggle the optional dock. The dock uses Hyprland window rules and socket
 events. It stays disabled at login by default. The desktop uses GTK's Cairo

@@ -577,7 +577,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                     menu::enable,
                 )
             } else {
-                row(&g, "Requires systemd, wl-clipboard, cliphist and Rofi", "");
+                row(&g, "Requires systemd, wl-clipboard, and cliphist", "");
             }
         }
         "devices" => {

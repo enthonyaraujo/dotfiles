@@ -85,7 +85,7 @@ bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin
 bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots overview"))
 bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots quick"))
 bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots clipboard"))
-bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("rofi -show window -selected-row 1"))
+bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots switcher"))
 bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 
 -- Default system and window keybinds

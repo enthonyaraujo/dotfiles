@@ -94,7 +94,7 @@ hl.window_rule({
 
 hl.window_rule({
     name = "hyprdots-launcher",
-    match = { class = "^io[.]hyprdots[.]Launcher$" },
+    match = { class = "^io[.]hyprdots[.](Launcher|Switcher|Themes|Clipboard)$" },
     float = true,
     center = true,
 })

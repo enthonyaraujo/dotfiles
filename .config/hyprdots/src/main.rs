@@ -216,6 +216,9 @@ fn gui(mode: &str) -> Result<()> {
     }
     let id = match mode {
         "launcher" | "menu" => "Launcher",
+        "themes" => "Themes",
+        "clipboard" => "Clipboard",
+        "switcher" => "Switcher",
         "settings" => "Settings",
         "overview" => "Overview",
         "quick" => "Quick",
@@ -253,6 +256,14 @@ fn gui(mode: &str) -> Result<()> {
         let page = args.get(2).and_then(|s| s.to_str()).unwrap_or("appearance");
         let result = (|| -> Result<()> {
             let win = if let Some(w) = app.active_window() {
+                if id == "Switcher" {
+                    gio::prelude::ActionGroupExt::activate_action(
+                        &w.downcast::<Win>().unwrap(),
+                        "next",
+                        None,
+                    );
+                    return Ok(());
+                }
                 if id != "Settings" {
                     w.close();
                     return Ok(());
@@ -286,8 +297,8 @@ fn gui(mode: &str) -> Result<()> {
             settings::style(&win)?;
             if id == "Settings" {
                 settings::show(&win, page)?
-            } else if id == "Launcher" {
-                launcher::show(&win);
+            } else if matches!(id, "Launcher" | "Themes" | "Clipboard" | "Switcher") {
+                launcher::show(&win, &mode)?;
             } else if id == "Dock" {
                 dock::show(&win)?
             } else {
@@ -318,7 +329,8 @@ fn main() -> Result<()> {
         "update" => update::execute(args.get(1).is_some_and(|x| x == "--dry-run")),
         "display-guard" => config::guard(),
         "startup" => config::startup(),
-        "system" | "themes" | "clipboard" | "store" | "session-pid" | "advanced" => {
+        "clipboard" if !menu::active() => launch(&["settings", "keyboard"]),
+        "system" | "store" | "session-pid" | "advanced" => {
             menu::execute(mode, args.get(1).map(String::as_str).unwrap_or(""))
         }
         _ => gui(mode),

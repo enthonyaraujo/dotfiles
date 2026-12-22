@@ -21,7 +21,7 @@ case "$mode" in
     *) echo "Usage: $0 [white|dark|dracula|latte|mocha|toggle]" >&2; exit 1 ;;
 esac
 
-for file in "waybar/$theme.css" "rofi/themes/theme-$theme.rasi" "kitty/themes/$theme.conf" \
+for file in "waybar/$theme.css" "kitty/themes/$theme.conf" \
             "dunst/themes/dunstrc.$theme" "dock/style-$theme.css"; do
     [[ -r $file ]] || { echo "Missing theme file: $file" >&2; exit 1; }
 done
@@ -52,7 +52,6 @@ LUA
 mv -f hypr/.theme_colors.tmp hypr/theme_colors.lua
 
 ln -sfn "$theme.css" waybar/current-theme.css
-ln -sfn "theme-$theme.rasi" rofi/themes/theme.rasi
 cp "kitty/themes/$theme.conf" kitty/current-theme.conf
 cp "dunst/themes/dunstrc.$theme" dunst/dunstrc
 cp "dock/style-$theme.css" dock/style.css

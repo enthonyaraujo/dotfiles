@@ -14,7 +14,6 @@ const COMPONENTS: &[&str] = &[
     "dunst",
     "hypr",
     "kitty",
-    "rofi",
     "swappy",
     "wallpapers",
     "waybar",
@@ -41,7 +40,7 @@ fn check() -> Result<()> {
             .collect::<Vec<_>>()
     };
     let mut required = missing(
-        "git Hyprland hyprctl waybar rofi kitty hyprpaper hypridle hyprlock dunst dunstctl notify-send wpctl cargo rustc pkg-config",
+        "git Hyprland hyprctl waybar kitty hyprpaper hypridle hyprlock dunst dunstctl notify-send wpctl cargo rustc pkg-config",
     );
     let optional = missing(
         "hyprpwcenter hyprsunset hyprshutdown pavucontrol nm-connection-editor blueman-manager gnome-control-center hyprpolkitagent nmcli bluetoothctl busctl pactl upower brightnessctl playerctl grim slurp swappy cliphist wl-copy wl-paste nautilus btop fastfetch",
@@ -91,7 +90,9 @@ fn target(base: &Path, name: &str) -> Result<PathBuf> {
     let rel = Path::new(name);
     ensure!(
         rel.components().all(|c| matches!(c, Component::Normal(_)))
-            && (COMPONENTS.iter().any(|dir| rel.starts_with(dir)) || name == "gtk-3.0/applets.css")
+            && (COMPONENTS.iter().any(|dir| rel.starts_with(dir))
+                || rel.starts_with("rofi")
+                || name == "gtk-3.0/applets.css")
             && rel.components().count() >= 2,
         "Invalid desktop path: {name}"
     );

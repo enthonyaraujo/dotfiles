@@ -329,6 +329,9 @@ mod tests {
     #[test]
     #[ignore = "Requires a running GTK desktop with HyprDots themes"]
     fn navigate_quick_settings() -> Result<()> {
+        gtk::test_synced(check_navigation)
+    }
+    fn check_navigation() -> Result<()> {
         adw::init()?;
         let w = Win::builder().build();
         settings::style(&w)?;

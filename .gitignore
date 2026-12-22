@@ -18,6 +18,7 @@
 !/.config/bin/
 !/.config/hyprdots/
 /.config/bin/hyprdots
+/.config/bin/theme-picker.rasi
 !/.config/dock/
 !/.config/dunst/
 !/.config/fish/
@@ -28,7 +29,6 @@
 !/.config/kitty/
 !/.config/nvim/
 !/.config/nwg-look/
-!/.config/rofi/
 !/.config/swappy/
 !/.config/wallpapers/
 !/.config/waybar/

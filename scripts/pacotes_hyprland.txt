@@ -3,7 +3,6 @@ hyprpaper
 hyprlock
 hypridle
 waybar
-rofi
 brightnessctl
 ttf-firacode-nerd
 dunst

@@ -17,34 +17,16 @@ fn stub(file: &Path, cmd: &str) -> Result<()> {
 }
 
 #[test]
-fn rofi_theme_selection() -> Result<()> {
-    let home = tempfile::tempdir()?;
-    let bin = home.path().join(".config/bin");
-    fs::create_dir_all(&bin)?;
-    stub(
-        &bin.join("rofi"),
-        r#"case "$(cat)" in
- *"Catppuccin Mocha"*) echo 4 ;;
- *) exit 1 ;;
-esac"#,
-    )?;
-    stub(
-        &bin.join("switch-theme-mode.sh"),
-        r#"echo "$1" > "$HOME/selected""#,
-    )?;
-    assert!(
-        Command::new(EXE)
-            .arg("themes")
-            .env("HOME", home.path())
-            .env("PATH", format!("{}:/usr/bin", bin.display()))
-            .status()?
-            .success()
-    );
-    assert_eq!(
-        fs::read_to_string(home.path().join("selected"))?.trim(),
-        "mocha"
-    );
-    Ok(())
+fn native_selectors() {
+    let keys = include_str!("../../hypr/input_keybinds.lua");
+    assert!(keys.contains("hyprdots switcher"));
+    for source in [
+        keys,
+        include_str!("../../bin/switch-theme-mode.sh"),
+        include_str!("../src/menu.rs"),
+    ] {
+        assert!(!source.contains("rofi "));
+    }
 }
 
 #[test]
