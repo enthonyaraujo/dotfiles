@@ -84,7 +84,7 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 | Idle Daemon | [Hypridle](https://github.com/hyprwm/hypridle) |
 | Notifications | [Dunst](https://dunst-project.org) |
 | File Manager | [Nautilus](https://apps.gnome.org/Nautilus/) |
-| Dock | Custom Dash to Dock (GTK4 Layer Shell) |
+| Dock | Optional HyprDots dock (Rust, GTK4) |
 | Icons | [Kora](https://github.com/bikass/kora) |
 
 ## Tools
@@ -96,11 +96,11 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 
 ## Features
 
-- **Custom Dash to Dock** — Native Wayland GTK4 dock with intellihide (visible on empty workspace, auto-hides with windows, edge reveal), running dots, right-click pinning, and Rofi app launcher
+- **Custom Dash to Dock** — GTK4 dock with edge reveal, running app indicators, right-click pinning and a Rofi launcher
 - **Unified Theme Switcher** — Choose White, Dark, Dracula, Catppuccin Latte or Catppuccin Mocha (Waybar, Rofi, Kitty, Dunst, GTK, Dock, Hyprland borders, Btop)
-- **Wallpaper Picker** — GTK3 applet with 16:9 thumbnails for quick wallpaper switching
-- **Custom GTK Applets** — Wi-Fi, Bluetooth, Battery, Volume, Calendar — all built with Python + GTK3
-- **Rofi Menus** — Power menu, app launcher, and theme/wallpaper settings
+- **Wallpaper Picker** — GTK4 applet with 16:9 thumbnails for quick wallpaper switching
+- **Custom GTK Applets** — Wi-Fi, Bluetooth, Battery, Volume, Calendar and Session use Rust, gtk-rs and libadwaita
+- **Rofi Menus** — Desktop menu, application launcher and theme picker
 
 ---
 
@@ -109,8 +109,9 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 ### Portable desktop setup
 
 Use a separate checkout with a Lua-capable Hyprland (tested on 0.57.2),
-Python 3.11+, PyGObject with Cairo, GTK 3, GTK 4.12+, libadwaita 1.6+,
-and the desktop commands listed by the check. A Nerd Font provides menu glyphs.
+a current Rust toolchain with Cargo (edition 2024), pkg-config, the GTK 4.12+
+and libadwaita 1.6+ development files and the desktop commands listed by
+the check. Python 3.11+ runs the portable installer and its tests only. A Nerd Font provides menu glyphs.
 
 ```bash
 git clone https://github.com/enthonyaraujo/hyprdots.git ~/hyprdots
@@ -123,7 +124,31 @@ The portable installer copies the tracked desktop components from the checkout
 into `~/.config`. It leaves the system package manager, drivers, login shell
 and unrelated configuration alone. Sign in to Hyprland to start the desktop.
 A first installation opens Getting Started. For a checkout already in your
-home directory, use `check` only.
+home directory, use `check` and build the native launcher in place.
+
+### Native desktop components
+
+The Rust project lives in `.config/hyprdots`. Run these commands from the
+repository root after changing Rust sources or pulling a desktop update.
+
+```bash
+./scripts/build-desktop.sh
+~/.config/bin/hyprdots settings
+```
+
+The build uses Cargo.lock and replaces `~/.config/bin/hyprdots` atomically.
+The first build needs network access unless all crates are cached. The portable
+installer builds the same executable before deploying files and includes it
+in the restore manifest. The executable and Cargo build directory stay local.
+
+The Waybar buttons and Hyprland shortcuts select a component by name. Try
+`quick`, `overview`, `menu`, `themes`, `wallpaper`, `wifi`, `bluetooth`, `volume`,
+`power`, `calendar` or `session`. Run `~/.config/bin/hyprdots dock` to
+toggle the optional dock. The dock uses Hyprland window rules and socket
+events. It stays disabled at login by default. The desktop uses GTK's Cairo
+renderer unless `GSK_RENDERER` is already set.
+
+### Restore a portable installation
 
 Backups live in `~/.local/state/hyprdots`. Run the restore command printed
 by the installer from the same checkout. Restore preserves files edited after
@@ -135,7 +160,7 @@ a fallback. Power profiles use D-Bus with tuned-ppd or power-profiles-daemon.
 Install an authentication agent such as hyprpolkitagent for graphical privilege
 prompts. Screen sharing requires PipeWire and xdg-desktop-portal-hyprland.
 
-Run `python3 scripts/test-desktop.py` for isolated configuration and restore tests.
+Run `python3 scripts/test-desktop.py` for Rust tests, Waybar checks and isolated deployment and restore tests.
 
 ### Legacy Arch setup
 

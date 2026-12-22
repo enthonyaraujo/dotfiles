@@ -58,7 +58,7 @@
     "format": "{:%b %d | %H:%M}",
     //"format-alt": "{:L%d/%m/%Y}",
     "tooltip-format": "<big>{:%Y %B}</big>\n<tt><big>{calendar}</big></tt>",
-    "on-click": "$HOME/.config/bin/calendar-applet.py"
+    "on-click": "$HOME/.config/bin/hyprdots calendar"
     },
 
     "wireplumber": {
@@ -67,8 +67,8 @@
         "format-icons": ["󰕿", "󰖀", "󰕾"],
         "max-volume": 100,
         "scroll-step": 5,
-        "on-click": "$HOME/.config/bin/volume-menu.sh",
-        "on-click-right": "python3 $HOME/.config/bin/desktop_services.py sound",
+        "on-click": "$HOME/.config/bin/hyprdots volume",
+        "on-click-right": "$HOME/.config/bin/hyprdots advanced sound",
         "tooltip-format": "Volume: {volume}%"
     },
 
@@ -83,7 +83,7 @@
             "critical": 10
         },
         "tooltip": true,
-        "on-click": "$HOME/.config/bin/power-applet.py",
+        "on-click": "$HOME/.config/bin/hyprdots power",
         "tooltip-format": "{capacity}%"
     },
 
@@ -129,8 +129,8 @@
     //"return-type": "json",
       "format": "",
       "interval": "once",
-      "on-click": "$HOME/.config/bin/rofi.py",
-      "on-click-right": "$HOME/.config/bin/panels.py",
+      "on-click": "$HOME/.config/bin/hyprdots menu",
+      "on-click-right": "$HOME/.config/bin/hyprdots overview",
       "tooltip": true
     },
     "custom/gpu": {
@@ -179,7 +179,7 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}",
         "tooltip-format-ethernet": "Ethernet: {ipaddr}",
         "tooltip-format-disconnected": "Wi-Fi Disconnected",
-        "on-click": "$HOME/.config/bin/wifi-applet.py"
+        "on-click": "$HOME/.config/bin/hyprdots wifi"
     },
 
     "bluetooth": {
@@ -191,19 +191,19 @@
         "tooltip-format": "{controller_alias}\t{controller_address}\n{num_connections} connected",
         "tooltip-format-connected": "{controller_alias}\t{controller_address}\n{num_connections} connected\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-        "on-click": "$HOME/.config/bin/bluetooth-applet.py"
+        "on-click": "$HOME/.config/bin/hyprdots bluetooth"
     },
 
     "custom/quick": {
       "format": "󰒓",
-      "on-click": "$HOME/.config/bin/panels.py quick",
-      "on-click-right": "$HOME/.config/bin/settings.py",
+      "on-click": "$HOME/.config/bin/hyprdots quick",
+      "on-click-right": "$HOME/.config/bin/hyprdots settings",
       "tooltip-format": "Quick settings · Right-click for Settings"
     },
 
     "custom/systemMenu": {
       "format": "󰐥",
-      "on-click": "$HOME/.config/bin/session-applet.py",
+      "on-click": "$HOME/.config/bin/hyprdots session",
       "tooltip": false
     }
 

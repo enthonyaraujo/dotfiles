@@ -1,0 +1,314 @@
+use super::*;
+use gtk::Orientation::{Horizontal, Vertical};
+use std::cell::Cell;
+use std::rc::Rc;
+
+fn config() -> Result<V> {
+    Ok(serde_json::from_slice(&fs::read(path("dock/dock.json"))?)?)
+}
+fn pin(id: &str, pinned: bool) -> Result<()> {
+    let mut cfg = config()?;
+    let apps = cfg["pinned"]
+        .as_array_mut()
+        .context("Invalid dock configuration")?;
+    apps.retain(|a| a != id);
+    if pinned {
+        apps.push(json!(id))
+    }
+    let mut bytes = serde_json::to_vec_pretty(&cfg)?;
+    bytes.push(b'\n');
+    atomic(&path("dock/dock.json"), &bytes)
+}
+fn identify(class: &str, apps: &[gio::AppInfo]) -> Option<gio::AppInfo> {
+    let matches = |s: &str| s.trim_end_matches(".desktop").eq_ignore_ascii_case(class);
+    apps.iter()
+        .find(|a| {
+            a.id().is_some_and(|s| matches(&s))
+                || a.downcast_ref::<gio::DesktopAppInfo>()
+                    .and_then(|d| d.startup_wm_class())
+                    .is_some_and(|s| matches(&s))
+                || a.commandline()
+                    .and_then(|line| glib::shell_parse_argv(line).ok())
+                    .and_then(|argv| argv.into_iter().next())
+                    .is_some_and(|exe| {
+                        Path::new(&exe)
+                            .file_name()
+                            .and_then(|s| s.to_str())
+                            .is_some_and(matches)
+                    })
+        })
+        .cloned()
+}
+fn open(app: &Option<gio::AppInfo>) -> Result<()> {
+    app.as_ref()
+        .context("No desktop launcher found")?
+        .launch(&[], None::<&gio::AppLaunchContext>)?;
+    Ok(())
+}
+fn populate(bar: &gtk::Box, apps: &[gio::AppInfo]) -> Result<()> {
+    let cfg = config()?;
+    let clients = query("clients")?;
+    let size = cfg["icon_size"].as_i64().unwrap_or(34).clamp(16, 80) as i32;
+    let mut entries = list(&cfg["pinned"])
+        .iter()
+        .filter_map(|v| v.as_str())
+        .map(|id| {
+            (
+                id.to_string(),
+                identify(id, apps),
+                true,
+                Vec::<String>::new(),
+            )
+        })
+        .collect::<Vec<_>>();
+    for c in list(&clients) {
+        let class = text(&c["class"]);
+        let addr = text(&c["address"]);
+        if c["mapped"] != true || class.starts_with("io.hyprdots.") || !panels::address(addr) {
+            continue;
+        }
+        let app = identify(class, apps);
+        if let Some(item) = entries.iter_mut().find(|(id, a, _, _)| {
+            id.eq_ignore_ascii_case(class)
+                || a.as_ref()
+                    .zip(app.as_ref())
+                    .is_some_and(|(a, b)| a.equal(b))
+        }) {
+            item.3.push(addr.into());
+        } else if cfg["show_running"] != false {
+            let id = app.as_ref().and_then(|a| a.id()).map_or_else(
+                || class.to_string(),
+                |s| s.trim_end_matches(".desktop").to_owned(),
+            );
+            entries.push((id, app, false, vec![addr.into()]));
+        }
+    }
+    while let Some(child) = bar.first_child() {
+        if let Some(pop) = child.last_child().and_downcast::<gtk::Popover>() {
+            pop.unparent();
+        }
+        bar.remove(&child)
+    }
+    if cfg["show_launcher"] != false {
+        bar.append(&icon("view-app-grid-symbolic", "Applications", || {
+            spawn(&["rofi", "-show", "drun"])
+        }))
+    }
+    for (id, app, pinned, windows) in entries {
+        let primary = app.clone();
+        let addresses = windows.clone();
+        let b = button("", move || {
+            if addresses.is_empty() {
+                return open(&primary);
+            }
+            let active = query("activewindow")?;
+            let i = addresses
+                .iter()
+                .position(|a| active["address"] == *a)
+                .map_or(0, |i| (i + 1) % addresses.len());
+            panels::focus(&addresses[i])
+        });
+        let image = app.as_ref().and_then(|a| a.icon()).map_or_else(
+            || gtk::Image::from_icon_name("application-x-executable-symbolic"),
+            |i| gtk::Image::from_gicon(&i),
+        );
+        image.set_pixel_size(size);
+        b.set_child(Some(&image));
+        b.add_css_class("flat");
+        if !windows.is_empty() {
+            b.add_css_class("running")
+        }
+        b.set_tooltip_text(Some(
+            &app.as_ref()
+                .map_or_else(|| id.clone(), |a| a.display_name().to_string()),
+        ));
+        let actions = gtk::Box::new(Vertical, 4);
+        let pop = gtk::Popover::builder()
+            .child(&actions)
+            .position(gtk::PositionType::Top)
+            .build();
+        pop.set_parent(&b);
+        let click = gtk::GestureClick::builder().button(3).build();
+        click.connect_pressed(move |_, _, _, _| pop.popup());
+        b.add_controller(click);
+        b.connect_destroy(|b| {
+            if let Some(pop) = b.last_child().and_downcast::<gtk::Popover>() {
+                pop.unparent()
+            }
+        });
+        if app.is_some() {
+            actions.append(&button("New window", move || open(&app)))
+        }
+        actions.append(&button(if pinned { "Unpin" } else { "Pin" }, move || {
+            pin(&id, !pinned)
+        }));
+        if !windows.is_empty() {
+            actions.append(&button("Close windows", move || {
+                for addr in &windows {
+                    dispatch(&format!("window.close({{window=\"address:{addr}\"}})"))?;
+                }
+                Ok(())
+            }))
+        }
+        bar.append(&b);
+    }
+    Ok(())
+}
+// Keep the Wayland surface at its natural size. A collapsed dock only
+// receives pointer events on the six logical pixels at the screen edge.
+fn visibility(bar: &gtk::Box, shown: bool) {
+    let Some(win) = bar.root().and_downcast::<Win>() else {
+        return;
+    };
+    let Some(surface) = win.surface() else { return };
+    bar.set_opacity(if shown { 1. } else { 0. });
+    let h = if shown { surface.height() } else { 6 };
+    let rect = gtk::cairo::RectangleInt::new(0, surface.height() - h, surface.width(), h);
+    surface.set_input_region(&gtk::cairo::Region::create_rectangle(&rect));
+}
+fn align(bar: &gtk::Box) {
+    let result = (|| -> Result<()> {
+        let clients = query("clients")?;
+        let Some(c) = list(&clients)
+            .iter()
+            .find(|c| c["class"] == "io.hyprdots.Dock")
+        else {
+            return Ok(());
+        };
+        let monitors = query("monitors")?;
+        let m = list(&monitors)
+            .iter()
+            .find(|m| m["id"] == c["monitor"])
+            .context("Dock monitor")?;
+        let dim = |k: &str| {
+            (m[k].as_f64().unwrap_or_default() / m["scale"].as_f64().unwrap_or(1.)) as i64
+        };
+        let width = c["size"][0].as_i64().unwrap_or_default();
+        let height = c["size"][1].as_i64().unwrap_or_default();
+        let occupied = list(&clients).iter().any(|client| {
+            client["mapped"] == true
+                && client["hidden"] != true
+                && client["class"] != "io.hyprdots.Dock"
+                && client["workspace"]["id"] == m["activeWorkspace"]["id"]
+        });
+        let hide = config()?["autohide"] == true && occupied;
+        if hide {
+            bar.add_css_class("autohide")
+        } else {
+            bar.remove_css_class("autohide")
+        }
+        visibility(bar, !hide || bar.has_css_class("hovered"));
+        let x = m["x"].as_i64().unwrap_or_default() + (dim("width") - width) / 2;
+        let y = m["y"].as_i64().unwrap_or_default() + dim("height") - height;
+        let addr = text(&c["address"]);
+        if panels::address(addr) {
+            dispatch(&format!(
+                "window.move({{x={x},y={y},window=\"address:{addr}\"}})"
+            ))?;
+        }
+        Ok(())
+    })();
+    if let Err(e) = result {
+        eprintln!("{e}")
+    }
+}
+fn schedule(bar: &gtk::Box, apps: Rc<Vec<gio::AppInfo>>, pending: Rc<Cell<bool>>) {
+    if pending.replace(true) {
+        return;
+    }
+    let weak = bar.downgrade();
+    glib::timeout_add_local_once(Duration::from_millis(130), move || {
+        pending.set(false);
+        if let Some(bar) = weak.upgrade() {
+            report(populate(&bar, &apps));
+            align(&bar);
+        }
+    });
+}
+pub fn show(w: &Win) -> Result<()> {
+    w.set_decorated(false);
+    w.set_default_size(1, 6);
+    w.set_size_request(1, 1);
+    w.set_resizable(false);
+    w.add_css_class("dock");
+    let bar = gtk::Box::new(Horizontal, 2);
+    let apps = Rc::new(gio::AppInfo::all());
+    populate(&bar, &apps)?;
+    w.set_content(Some(&bar));
+    {
+        let motion = gtk::EventControllerMotion::new();
+        let items = bar.downgrade();
+        motion.connect_enter(move |_, _, _| {
+            if let Some(items) = items.upgrade() {
+                items.add_css_class("hovered");
+                visibility(&items, true)
+            }
+        });
+        let weak = motion.downgrade();
+        let items = bar.downgrade();
+        let collapse = move || {
+            let items = items.clone();
+            let weak = weak.clone();
+            glib::timeout_add_local_once(Duration::from_millis(600), move || {
+                if weak.upgrade().is_some_and(|m| !m.contains_pointer())
+                    && let Some(items) = items.upgrade()
+                {
+                    items.remove_css_class("hovered");
+                    visibility(&items, !items.has_css_class("autohide"))
+                }
+            });
+        };
+        collapse();
+        motion.connect_leave(move |_| collapse());
+        w.add_controller(motion);
+    }
+    let items = bar.clone();
+    glib::timeout_add_local_once(Duration::from_millis(130), move || align(&items));
+    let pending = Rc::new(Cell::new(false));
+    for file in ["dock/dock.json", "theme.mode"] {
+        let monitor = gio::File::for_path(path(file))
+            .monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)?;
+        let weak = w.downgrade();
+        let bar = bar.clone();
+        let apps = apps.clone();
+        let pending = pending.clone();
+        monitor.connect_changed(move |_, _, _, _| {
+            if let Some(w) = weak.upgrade() {
+                report(settings::style(&w));
+                schedule(&bar, apps.clone(), pending.clone())
+            }
+        });
+        w.connect_destroy(move |_| {
+            monitor.cancel();
+        });
+    }
+    let socket = PathBuf::from(env::var("XDG_RUNTIME_DIR")?)
+        .join("hypr")
+        .join(env::var("HYPRLAND_INSTANCE_SIGNATURE")?)
+        .join(".socket2.sock");
+    let connection = gio::prelude::SocketClientExt::connect(
+        &gio::SocketClient::new(),
+        &gio::UnixSocketAddress::new(&socket),
+        gio::Cancellable::NONE,
+    )?;
+    glib::spawn_future_local(async move {
+        let input = gio::DataInputStream::new(&connection.input_stream());
+        while let Ok(Some(line)) = input.read_line_future(glib::Priority::DEFAULT).await {
+            if let Some(event) = line.split(|b| *b == b'>').next()
+                && matches!(
+                    event,
+                    b"openwindow"
+                        | b"closewindow"
+                        | b"movewindow"
+                        | b"workspace"
+                        | b"monitoradded"
+                        | b"monitorremoved"
+                        | b"configreloaded"
+                )
+            {
+                schedule(&bar, apps.clone(), pending.clone());
+            }
+        }
+    });
+    Ok(())
+}

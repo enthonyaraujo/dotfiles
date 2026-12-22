@@ -76,7 +76,8 @@ mkdir -p "$HOME/.config"
 
 echo "Synchronizing .config folder..."
 # Copy contents of repo's .config folder to ~/.config
-rsync -av "$REPO_DIR/.config/" "$HOME/.config/"
+"$REPO_DIR/scripts/build-desktop.sh"
+rsync -av --exclude='/hyprdots/' --exclude='/bin/hyprdots' "$REPO_DIR/.config/" "$HOME/.config/"
 
 # Copy .zshrc from repo root
 if [[ -f "$REPO_DIR/.zshrc" ]]; then

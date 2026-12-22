@@ -1,0 +1,23 @@
+:root {
+    --window-bg-color: %(base)s; --window-fg-color: %(text)s;
+    --sidebar-bg-color: %(mantle)s; --sidebar-fg-color: %(text)s;
+    --headerbar-bg-color: %(base)s; --headerbar-fg-color: %(text)s;
+    --card-bg-color: %(surface0)s; --card-fg-color: %(text)s;
+    --accent-color: %(accent)s; --accent-bg-color: %(accent)s;
+    --accent-fg-color: %(base)s;
+}
+.palette { padding: 4px; border: 2px solid transparent; border-radius: 13px;
+           background: %(surface0)s; color: %(text)s; box-shadow: none; }
+.palette:hover { background: %(surface1)s; }
+.palette.selected { border-color: %(accent)s; }
+.palette.selected label { color: %(accent)s; }
+.palette label { font-weight: 600; font-size: 13px; }
+.navigation-sidebar row:selected { background: alpha(%(accent)s, 0.16); }
+.navigation-sidebar row:selected image { color: %(accent)s; }
+.keycap { background: %(surface1)s; border-radius: 6px; padding: 4px 8px;
+          font: 12px monospace; }
+.dock button { padding: 6px; }
+.dock .running { box-shadow: inset 0 -3px %(accent)s; }
+
+window.dock, window.dock > contents { min-height: 0; min-width: 0; background: transparent; box-shadow: none; }
+window.dock > contents > box { background: %(mantle)s; border-radius: 12px; }

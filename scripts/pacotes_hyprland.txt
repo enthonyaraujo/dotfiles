@@ -52,3 +52,7 @@ steam
 discord
 jdk-openjdk
 python-pip
+rust
+gtk4
+libadwaita
+pkgconf

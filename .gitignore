@@ -16,6 +16,8 @@
 
 # Only managed hyprdots configurations
 !/.config/bin/
+!/.config/hyprdots/
+/.config/bin/hyprdots
 !/.config/dock/
 !/.config/dunst/
 !/.config/fish/

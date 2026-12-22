@@ -22,9 +22,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("dunst")
-    hl.exec_cmd('test ! -f "$HOME/.config/hypr/startup.json" || python3 "$HOME/.config/bin/startup.py"')
+    hl.exec_cmd('test ! -f "$HOME/.config/hypr/startup.json" || "$HOME/.config/bin/hyprdots" startup')
 
-    hl.exec_cmd('test ! -f "$HOME/.config/hypr/.hyprdots-welcome" || "$HOME/.config/bin/settings.py" welcome')
+    hl.exec_cmd('test ! -f "$HOME/.config/hypr/.hyprdots-welcome" || "$HOME/.config/bin/hyprdots" settings welcome')
 
     -- Polkit agent and automount (if available)
     hl.exec_cmd([[for agent in hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent /usr/libexec/hyprpolkitagent; do

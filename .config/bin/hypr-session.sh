@@ -10,13 +10,7 @@ if ! command -v systemd-run >/dev/null || systemctl --user is-active --quiet gra
     exit 0
 fi
 
-pid=$(hyprctl -j instances | python3 -c '
-import json, os, sys
-for session in json.load(sys.stdin):
-    if session["instance"] == os.environ["HYPRLAND_INSTANCE_SIGNATURE"]:
-        print(session["pid"])
-        break
-')
+pid=$("$HOME/.config/bin/hyprdots" session-pid)
 [[ $pid =~ ^[1-9][0-9]*$ ]]
 if command -v waitpid >/dev/null; then
     waiter=(waitpid -e "$pid")

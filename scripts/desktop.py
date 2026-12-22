@@ -7,29 +7,24 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENTS = "bin btop dock dunst hypr kitty rofi swappy wallpapers waybar gtk-3.0/applets.css".split()
-REQUIRED = "Hyprland hyprctl waybar rofi kitty hyprpaper hypridle hyprlock dunst dunstctl notify-send wpctl".split()
+COMPONENTS = "bin btop dock dunst hypr kitty rofi swappy wallpapers waybar".split()
+REQUIRED = "Hyprland hyprctl waybar rofi kitty hyprpaper hypridle hyprlock dunst dunstctl notify-send wpctl cargo rustc pkg-config".split()
 OPTIONAL = ("pavucontrol nm-connection-editor blueman-manager gnome-control-center hyprpolkitagent "
-            "nmcli bluetoothctl upower brightnessctl playerctl grim slurp swappy cliphist wl-copy wl-paste "
+            "nmcli bluetoothctl busctl pactl upower brightnessctl playerctl grim slurp swappy cliphist wl-copy wl-paste "
             "nautilus btop fastfetch").split()
 
 
 def check():
     missing = [name for name in REQUIRED if not shutil.which(name)]
     optional = [name for name in OPTIONAL if not shutil.which(name)]
-    for imports, label in [
-        ('import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk', "GTK 3 + PyGObject"),
-        ('import gi,cairo; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1"); '
-         'from gi.repository import Gtk,Adw; assert Gtk.get_minor_version()>=12 and Adw.get_minor_version()>=6',
-         "GTK 4.12+, libadwaita 1.6+ & PyGObject with Cairo"),
-    ]:
-        if subprocess.run([sys.executable, "-c", imports], capture_output=True).returncode:
-            missing.append(label)
+    if shutil.which("pkg-config"):
+        for package, version in [("gtk4", "4.12"), ("libadwaita-1", "1.6")]:
+            if subprocess.run(["pkg-config", "--atleast-version=" + version, package]).returncode:
+                missing.append(f"{package} >= {version} development files")
     if not missing:
         result = subprocess.run(["Hyprland", "--help"], capture_output=True, text=True)
         if "--verify-config" not in result.stdout + result.stderr:
@@ -100,12 +95,16 @@ def install(base, state):
     items = paths()
     if not items:
         raise SystemExit("No tracked desktop files found.")
+    executable = Path("bin/hyprdots")
+    binary = Path(subprocess.check_output(
+        [ROOT / "scripts/build-desktop.sh", "--build-only"], text=True).strip())
+    items.append(executable)
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     backup = Path(tempfile.mkdtemp(prefix="snapshot-", dir=state))
     manifest = {}
     for name in items:
         dest = target(base, name)
-        original = target(src, name)
+        original = binary if name == executable else target(src, name)
         if original.is_symlink() and not original.resolve().is_relative_to(src):
             raise ValueError(f"External link: {name}")
         before, after = fingerprint(dest), fingerprint(original)
@@ -128,7 +127,8 @@ def install(base, state):
             dest = target(base, Path(name))
             if fingerprint(dest) != before:
                 raise RuntimeError(f"Changed during setup: {dest}")
-            copy(backup / "welcome" if name == marker else src / name, dest)
+            source = binary if name == str(executable) else src / name
+            copy(backup / "welcome" if name == marker else source, dest)
     except (Exception, KeyboardInterrupt):
         restore(base, backup)
         raise

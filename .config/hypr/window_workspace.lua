@@ -41,12 +41,33 @@
 --     monitor   = "eDP-1",
 -- })
 
--- Rules for GTK Applets (Volume, Calendar, Wi-Fi, Bluetooth, Battery, Session, Wallpaper)
+-- Native desktop applets stay above the tiled windows.
 hl.window_rule({
-    name    = "gtk-applets-rules",
-    match   = { class = "^(volume-applet|calendar-applet|wifi-applet|bluetooth-applet|power-applet|session-applet|wallpaper-applet).*$" },
-    float   = true,
-    pin     = true,
+    name  = "hyprdots-applets",
+    match = { class = "^io[.]hyprdots[.](Volume|Wifi|Bluetooth|Power|Session)$" },
+    float = true,
+    pin   = true,
+    move  = "monitor_w-window_w-12 36",
+})
+
+hl.window_rule({
+    name   = "hyprdots-centered",
+    match  = { class = "^io[.]hyprdots[.](Calendar|Wallpaper)$" },
+    float  = true,
+    pin    = true,
+    center = true,
+})
+
+hl.window_rule({
+    name     = "hyprdots-dock",
+    match    = { class = "^io[.]hyprdots[.]Dock$" },
+    float    = true,
+    pin      = true,
+    no_focus = true,
+    no_shadow = true,
+    no_blur = true,
+    border_size = 0,
+    move     = "(monitor_w-window_w)/2 monitor_h-window_h",
 })
 
 -- Suppress maximize requests from all apps (fixes new windows covering others)

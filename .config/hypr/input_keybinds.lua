@@ -26,7 +26,7 @@ hl.config({
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 hl.gesture({ fingers = 3, direction = "up", action = function()
-    hl.exec_cmd("$HOME/.config/bin/panels.py")
+    hl.exec_cmd("$HOME/.config/bin/hyprdots overview")
 end })
 hl.gesture({ fingers = 3, direction = "down", action = function()
     hl.exec_cmd("gapplication action io.hyprdots.Overview close")
@@ -63,10 +63,10 @@ end
 -- Custom keybinds
 -- Open the Waybar launcher when Super is released on its own.
 for _, key in ipairs({"Super_L", "Super_R"}) do
-    bind("Open desktop menu", mainMod .. " + " .. key, hl.dsp.exec_cmd("$HOME/.config/bin/rofi.py"), { release = true })
+    bind("Open desktop menu", mainMod .. " + " .. key, hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots menu"), { release = true })
 end
 
-bind("Session menu", mainMod .. " + R", hl.dsp.exec_cmd("python3 $HOME/.config/bin/menu_system.py"))
+bind("Session menu", mainMod .. " + R", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots session"))
 bind("Firefox", mainMod .. " + F", hl.dsp.exec_cmd("firefox"))
 bind("Visual Studio Code", mainMod .. " + O", hl.dsp.exec_cmd("code"))
 bind("ZapZap", mainMod .. " + Z", hl.dsp.exec_cmd("flatpak run com.rtosta.zapzap"))
@@ -79,12 +79,12 @@ bind("Capture screen", "SHIFT + Print", hl.dsp.exec_cmd("~/.config/bin/screensho
 bind("Capture and annotate", mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.config/bin/screenshot.sh edit"))
 
 -- Desktop controls
-bind("Display settings", mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py displays"))
-bind("HyprDots Settings", mainMod .. " + comma", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py"))
-bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py shortcuts"))
-bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/panels.py"))
-bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/panels.py quick"))
-bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/clipboard.py"))
+bind("Display settings", mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings displays"))
+bind("HyprDots Settings", mainMod .. " + comma", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings"))
+bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots settings shortcuts"))
+bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots overview"))
+bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots quick"))
+bind("Clipboard history", mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("$HOME/.config/bin/hyprdots clipboard"))
 bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("rofi -show window -selected-row 1"))
 bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 
