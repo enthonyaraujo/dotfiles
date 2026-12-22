@@ -55,3 +55,18 @@ hl.window_rule({
     match          = { class = ".*" },
     suppress_event = "maximize",
 })
+
+-- Transient controls must not rearrange the tiled windows they describe.
+hl.window_rule({
+    name = "hyprdots-overview",
+    match = { class = "^io[.]hyprdots[.]Overview$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name = "hyprdots-quick",
+    match = { class = "^io[.]hyprdots[.]Quick$" },
+    float = true,
+    move = "monitor_w-window_w-12 36",
+})

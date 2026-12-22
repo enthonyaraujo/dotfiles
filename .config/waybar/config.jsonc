@@ -28,6 +28,7 @@
         "wireplumber",
         "network",
         "battery",
+        "custom/quick",
         "custom/systemMenu"
     ],
 
@@ -129,6 +130,7 @@
       "format": "",
       "interval": "once",
       "on-click": "$HOME/.config/bin/rofi.py",
+      "on-click-right": "$HOME/.config/bin/panels.py",
       "tooltip": true
     },
     "custom/gpu": {
@@ -190,6 +192,13 @@
         "tooltip-format-connected": "{controller_alias}\t{controller_address}\n{num_connections} connected\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
         "on-click": "$HOME/.config/bin/bluetooth-applet.py"
+    },
+
+    "custom/quick": {
+      "format": "󰒓",
+      "on-click": "$HOME/.config/bin/panels.py quick",
+      "on-click-right": "$HOME/.config/bin/settings.py",
+      "tooltip-format": "Quick settings · Right-click for Settings"
     },
 
     "custom/systemMenu": {

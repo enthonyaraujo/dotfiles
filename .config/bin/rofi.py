@@ -93,6 +93,8 @@ def menu_main():
     keys = (
         "   Hyprland Wiki",
         "󰀻   Applications",
+        "󰕰   Workspaces",
+        "󰒓   Quick Settings",
         "   Switch Wallpaper",
         "󰔎   Switch Theme",
         "   Settings",
@@ -105,6 +107,8 @@ def menu_main():
     actions = (
         "firefox --new-tab https://wiki.hypr.land",
         "rofi -show drun",
+        "$HOME/.config/bin/panels.py",
+        "$HOME/.config/bin/panels.py quick",
         "$HOME/.config/bin/switch-theme.sh", 
         theme_menu,
         config_menu,

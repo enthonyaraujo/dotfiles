@@ -25,6 +25,13 @@ hl.config({
 -- Swipe left to move to the workspace on the right, and vice versa.
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
+hl.gesture({ fingers = 3, direction = "up", action = function()
+    hl.exec_cmd("$HOME/.config/bin/panels.py")
+end })
+hl.gesture({ fingers = 3, direction = "down", action = function()
+    hl.exec_cmd("gapplication action io.hyprdots.Overview close")
+end })
+
 -- GRAPHICS TABLET AND PER-DEVICE TOUCHPAD
 local prefs = require("preferences")
 hl.device({
@@ -75,6 +82,8 @@ bind("Capture and annotate", mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.conf
 bind("Display settings", mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py displays"))
 bind("HyprDots Settings", mainMod .. " + comma", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py"))
 bind("Shortcut guide", mainMod .. " + slash", hl.dsp.exec_cmd("$HOME/.config/bin/settings.py shortcuts"))
+bind("Workspace overview", mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.config/bin/panels.py"))
+bind("Quick settings", mainMod .. " + A", hl.dsp.exec_cmd("$HOME/.config/bin/panels.py quick"))
 bind("Switch windows", "ALT + Tab", hl.dsp.exec_cmd("rofi -show window -selected-row 1"))
 bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 

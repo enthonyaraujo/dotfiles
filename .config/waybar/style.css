@@ -191,6 +191,7 @@ window#waybar {
     }
 }
 
+#custom-quick,
 #custom-systemMenu {
     color: @sky;
     background-color: transparent;
@@ -199,6 +200,10 @@ window#waybar {
     margin: 0 4px 0 2px;
     border-radius: 4px;
     transition: all 0.15s ease;
+}
+
+#custom-quick:hover {
+    background-color: @surface0;
 }
 
 #custom-systemMenu:hover {

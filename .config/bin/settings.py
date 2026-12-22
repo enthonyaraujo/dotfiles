@@ -75,10 +75,9 @@ def draw_tiles(area, cr, w, h, colors):
     rect(x+7, 44, w-x-19, 3, "peach")
 
 
-class Settings(Adw.ApplicationWindow):
-    def __init__(self, app):
-        super().__init__(application=app, title="HyprDots Settings",
-                         default_width=990, default_height=700, width_request=350, height_request=360)
+class DesktopWindow(Adw.ApplicationWindow):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
         # Missing icon themes must not turn controls into placeholder images.
         icons = Gtk.IconTheme.get_for_display(self.get_display())
         if not icons.has_icon("input-keyboard-symbolic"):
@@ -87,6 +86,43 @@ class Settings(Adw.ApplicationWindow):
         self.provider = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(self.get_display(), self.provider, 700)
         self.load_theme()
+
+    def load_theme(self):
+        path = cfg.CONFIG / "theme.mode"
+        self.mode = path.read_text().strip() if path.exists() else "dark"
+        if self.mode not in cfg.THEMES:
+            self.mode = "dark"
+        light = self.mode in ("white", "latte")
+        Adw.StyleManager.get_default().set_color_scheme(
+            Adw.ColorScheme.FORCE_LIGHT if light else Adw.ColorScheme.FORCE_DARK)
+        p = palette(self.mode)
+        accent = p["blue"] if light else p["sky"]
+        css = """
+        :root {
+            --window-bg-color: %(base)s; --window-fg-color: %(text)s;
+            --sidebar-bg-color: %(mantle)s; --sidebar-fg-color: %(text)s;
+            --headerbar-bg-color: %(base)s; --headerbar-fg-color: %(text)s;
+            --card-bg-color: %(surface0)s; --card-fg-color: %(text)s;
+            --accent-color: %(accent)s; --accent-bg-color: %(accent)s;
+            --accent-fg-color: %(base)s;
+        }
+        .palette { padding: 4px; border: 2px solid transparent; border-radius: 13px;
+                   background: %(surface0)s; color: %(text)s; box-shadow: none; }
+        .palette:hover { background: %(surface1)s; }
+        .palette.selected { border-color: %(accent)s; }
+        .palette.selected label { color: %(accent)s; }
+        .palette label { font-weight: 600; font-size: 13px; }
+        .navigation-sidebar row:selected { background: alpha(%(accent)s, 0.16); }
+        .navigation-sidebar row:selected image { color: %(accent)s; }
+        .keycap { background: %(surface1)s; border-radius: 6px; padding: 4px 8px;
+                  font: 12px monospace; }
+        """ % dict(p, accent=accent)
+        self.provider.load_from_string(css)
+
+class Settings(DesktopWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="HyprDots Settings",
+                         default_width=990, default_height=700, width_request=350, height_request=360)
         self.split = Adw.OverlaySplitView(min_sidebar_width=224, max_sidebar_width=244,
                                           sidebar_width_fraction=0.26)
         self.set_content(self.split)
@@ -143,38 +179,6 @@ class Settings(Adw.ApplicationWindow):
             self.search.grab_focus()
             return True
         return False
-
-    def load_theme(self):
-        path = cfg.CONFIG / "theme.mode"
-        self.mode = path.read_text().strip() if path.exists() else "dark"
-        if self.mode not in cfg.THEMES:
-            self.mode = "dark"
-        light = self.mode in ("white", "latte")
-        Adw.StyleManager.get_default().set_color_scheme(
-            Adw.ColorScheme.FORCE_LIGHT if light else Adw.ColorScheme.FORCE_DARK)
-        p = palette(self.mode)
-        accent = p["blue"] if light else p["sky"]
-        css = """
-        :root {
-            --window-bg-color: %(base)s; --window-fg-color: %(text)s;
-            --sidebar-bg-color: %(mantle)s; --sidebar-fg-color: %(text)s;
-            --headerbar-bg-color: %(base)s; --headerbar-fg-color: %(text)s;
-            --card-bg-color: %(surface0)s; --card-fg-color: %(text)s;
-            --accent-color: %(accent)s; --accent-bg-color: %(accent)s;
-            --accent-fg-color: %(base)s;
-        }
-        .palette { padding: 4px; border: 2px solid transparent; border-radius: 13px;
-                   background: %(surface0)s; color: %(text)s; box-shadow: none; }
-        .palette:hover { background: %(surface1)s; }
-        .palette.selected { border-color: %(accent)s; }
-        .palette.selected label { color: %(accent)s; }
-        .palette label { font-weight: 600; font-size: 13px; }
-        .navigation-sidebar row:selected { background: alpha(%(accent)s, 0.16); }
-        .navigation-sidebar row:selected image { color: %(accent)s; }
-        .keycap { background: %(surface1)s; border-radius: 6px; padding: 4px 8px;
-                  font: 12px monospace; }
-        """ % dict(p, accent=accent)
-        self.provider.load_from_string(css)
 
     def filter_pages(self, entry):
         term = entry.get_text().strip().casefold()
