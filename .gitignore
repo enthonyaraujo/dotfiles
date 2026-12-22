@@ -9,6 +9,7 @@
 !/scripts/
 !/.zshrc
 !/.gitignore
+!/.gitattributes
 !/.config/
 
 # Inside .config, ignore all non-versioned programs
@@ -22,6 +23,11 @@
 !/.config/dock/
 !/.config/dunst/
 !/.config/fish/
+/.config/fish/*
+!/.config/fish/config.fish
+!/.config/fish/conf.d/
+/.config/fish/conf.d/*
+!/.config/fish/conf.d/done.fish
 !/.config/gtk-3.0/
 !/.config/gtk-4.0/
 !/.config/hypr/

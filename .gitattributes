@@ -1,0 +1,6 @@
+# Bundled third-party Fish plugin and fonts
+.config/fish/conf.d/done.fish linguist-vendored
+.config/hypr/fonts/** linguist-vendored
+
+# Dunst color scheme, not a Latte template
+.config/dunst/themes/dunstrc.latte linguist-detectable=false
