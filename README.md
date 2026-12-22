@@ -1,4 +1,4 @@
-# Aether Desktop
+# <img src=".config/waybar/aether.svg" width="32" height="32" alt=""> Aether Desktop
 
 *The simplicity of a desktop. The power of tiling.*
 
