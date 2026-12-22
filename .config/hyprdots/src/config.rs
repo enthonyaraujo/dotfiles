@@ -34,6 +34,7 @@ fn valid(k: &str, v: &V) -> bool {
             .is_some_and(|x| (min..=max).contains(&x) && (step < 1. || v.is_i64()));
     }
     match k {
+        k if k.starts_with("bind:") => shortcuts::valid(k, v),
         "general:layout" => matches!(text(v), "master" | "dwindle"),
         "input:accel_profile" => matches!(text(v), "flat" | "adaptive"),
         "input:follow_mouse" => v.as_u64().is_some_and(|x| x <= 3),
@@ -154,7 +155,14 @@ fn save_changes(
     let result = (|| -> Result<()> {
         reload()?;
         for (k, v) in changes {
-            if v.is_null() || k.starts_with("display:") || k.starts_with("touchpad_") {
+            if k.starts_with("bind:") && !v.is_null() {
+                shortcuts::verify(k, text(v))?;
+            }
+            if v.is_null()
+                || k.starts_with("display:")
+                || k.starts_with("bind:")
+                || k.starts_with("touchpad_")
+            {
                 continue;
             }
             ensure!(get(k)? == *v, "Hyprland did not apply {k}");

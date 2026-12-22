@@ -54,9 +54,18 @@ local fileManager = fileManager or "dolphin"
 local menu = menu or "$HOME/.config/bin/hyprdots launcher"
 
 -- The shortcut guide reads the live descriptions from hyprctl binds.
+local counts = {}
 local function bind(description, keys, dispatcher, options)
     options = options or {}
     options.description = description
+    local sibling = keys == "SUPER + Super_R"
+    if not sibling then counts[description] = (counts[description] or 0) + 1 end
+    local saved = prefs["bind:" .. description .. "-" .. counts[description]]
+    if saved then
+        if sibling then return end
+        keys = saved:match("|(.+)$") or keys
+        options.release = false
+    end
     hl.bind(keys, dispatcher, options)
 end
 

@@ -18,6 +18,7 @@ mod panels;
 mod quick;
 mod settings;
 mod setup;
+mod shortcuts;
 mod update;
 
 fn path(name: &str) -> PathBuf {

@@ -694,7 +694,7 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
             }
         }
         "apps" => apps(page)?,
-        "shortcuts" => shortcuts(page)?,
+        "shortcuts" => shortcuts(w, page)?,
         "displays" => displays(w, page)?,
         _ => bail!("Unknown page"),
     }
@@ -783,13 +783,14 @@ fn apps(page: &adw::PreferencesPage) -> Result<()> {
     search_rows(&g, rows);
     Ok(())
 }
-fn shortcuts(page: &adw::PreferencesPage) -> Result<()> {
+fn shortcuts(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     let g = group(
         page,
         "Keyboard shortcuts",
-        "From the current Hyprland session.",
+        "Select a keyboard shortcut to edit or reset it.",
     );
     let mut rows = vec![];
+    let mut counts = HashMap::<String, usize>::new();
     for b in list(&query("binds")?) {
         let title = text(&b["description"]);
         let key = text(&b["key"]);
@@ -808,6 +809,9 @@ fn shortcuts(page: &adw::PreferencesPage) -> Result<()> {
         }
         let label = parts.join(" + ");
         let r = row(&g, title, "");
+        let index = counts.entry(title.into()).or_default();
+        *index += 1;
+        shortcuts::attach(w, &r, title, b, *index);
         let k = gtk::Label::new(Some(&label));
         k.add_css_class("keycap");
         k.set_valign(gtk::Align::Center);
