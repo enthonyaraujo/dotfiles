@@ -40,7 +40,7 @@ button reveals the sidebar. Press **Ctrl + F** to find a setting.
 | Super + comma | Open Settings |
 | Super + / | Search the live shortcut list |
 | Super + D | Launch an application |
-| Super + A | Quick Settings, also available from the gear in Waybar |
+| Super + A | Quick Settings, also available from the status group in Waybar |
 | Super + Tab | Workspace overview, also available by right-clicking the launcher |
 | Alt + Tab | Rofi window switcher |
 | Super + P | Displays with a 15-second preview |
@@ -57,6 +57,13 @@ The overview draws window geometry without capturing window contents.
 The image below uses example windows.
 
 ![Workspace overview](preview/workspaces.png)
+
+Click any icon in the status group at the right end of Waybar to open or close
+Quick Settings. The network icon follows the active connection. Click the
+Wi-Fi or Bluetooth tile to toggle it, or its arrow to manage devices and
+connections. The Wi-Fi page also includes wired connections. Audio, battery
+and session actions open inside the same panel. Escape goes back one page
+or closes the panel. The power button asks for confirmation before shutdown.
 
 ![Quick Settings](preview/quick-settings.png)
 

@@ -24,13 +24,13 @@
         "custom/gpu",
         "tray",  
         "hyprland/language",
-        "bluetooth",
-        "wireplumber",
-        "network",
-        "battery",
-        "custom/quick",
-        "custom/systemMenu"
+        "group/quick"
     ],
+
+    "group/quick": {
+        "orientation": "horizontal",
+        "modules": ["network", "wireplumber", "battery", "custom/power", "custom/settings"]
+    },
 
     "hyprland/workspaces": {
         "format": "{icon}",
@@ -67,7 +67,7 @@
         "format-icons": ["󰕿", "󰖀", "󰕾"],
         "max-volume": 100,
         "scroll-step": 5,
-        "on-click": "$HOME/.config/bin/hyprdots volume",
+        "on-click": "$HOME/.config/bin/hyprdots quick",
         "on-click-right": "$HOME/.config/bin/hyprdots advanced sound",
         "tooltip-format": "Volume: {volume}%"
     },
@@ -83,7 +83,7 @@
             "critical": 10
         },
         "tooltip": true,
-        "on-click": "$HOME/.config/bin/hyprdots power",
+        "on-click": "$HOME/.config/bin/hyprdots quick",
         "tooltip-format": "{capacity}%"
     },
 
@@ -178,35 +178,20 @@
         "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}",
         "tooltip-format-ethernet": "Ethernet: {ipaddr}",
-        "tooltip-format-disconnected": "Wi-Fi Disconnected",
-        "on-click": "$HOME/.config/bin/hyprdots wifi"
+        "tooltip-format-disconnected": "Network disconnected",
+        "on-click": "$HOME/.config/bin/hyprdots quick"
     },
 
-    "bluetooth": {
-        "format": "󰂯",
-        "format-disabled": "󰂲",
-        "format-off": "󰂲",
-        "format-connected": "󰂱",
-        "format-connected-battery": "󰂱",
-        "tooltip-format": "{controller_alias}\t{controller_address}\n{num_connections} connected",
-        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n{num_connections} connected\n\n{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-        "on-click": "$HOME/.config/bin/hyprdots bluetooth"
+    "custom/power": {
+        "format": "󰐥",
+        "on-click": "$HOME/.config/bin/hyprdots quick",
+        "tooltip-format": "Quick Settings · Power & session"
     },
 
-    "custom/quick": {
-      "format": "󰒓",
-      "on-click": "$HOME/.config/bin/hyprdots quick",
-      "on-click-right": "$HOME/.config/bin/hyprdots settings",
-      "tooltip-format": "Quick settings · Right-click for Settings"
-    },
-
-    "custom/systemMenu": {
-      "format": "󰐥",
-      "on-click": "$HOME/.config/bin/hyprdots session",
-      "tooltip": false
+    "custom/settings": {
+        "format": "󰒓",
+        "on-click": "$HOME/.config/bin/hyprdots quick",
+        "on-click-right": "$HOME/.config/bin/hyprdots settings",
+        "tooltip-format": "Quick Settings · Right-click for Settings"
     }
-
 }
-
-

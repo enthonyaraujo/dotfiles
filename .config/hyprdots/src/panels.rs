@@ -1,9 +1,14 @@
 use super::*;
 use gtk::Orientation::{Horizontal, Vertical};
 pub fn render(w: &Win, mode: &str) -> Result<()> {
+    if mode == "quick" {
+        return quick::show(w, "");
+    }
+    if let Some(section) = mode.strip_prefix("quick-") {
+        return quick::show(w, section);
+    }
     let (title, width, height) = match mode {
         "overview" => ("Workspaces", 950, 580),
-        "quick" => ("Quick Settings", 410, 532),
         "calendar" => ("Calendar", 430, 620),
         "power" => ("Power", 390, 380),
         "wifi" => ("Wi-Fi", 410, 510),
@@ -30,50 +35,7 @@ pub fn render(w: &Win, mode: &str) -> Result<()> {
     }
     let page = adw::PreferencesPage::new();
     view.set_content(Some(&page));
-    if mode == "quick" {
-        let weak = w.downgrade();
-        head.pack_start(&icon("emblem-system-symbolic", "All settings", move || {
-            launch(&["settings"])?;
-            close(&weak);
-            Ok(())
-        }));
-        let g = group(&page, "", "");
-        applets::volume(&g);
-        applets::brightness(&g);
-        let grid = gtk::Grid::builder()
-            .column_spacing(10)
-            .row_spacing(10)
-            .column_homogeneous(true)
-            .build();
-        for (i, (label, ico, command)) in [
-            ("Wi-Fi", "network-wireless-symbolic", "wifi"),
-            ("Bluetooth", "bluetooth-active-symbolic", "bluetooth"),
-            ("Audio", "audio-volume-high-symbolic", "volume"),
-            ("Battery", "battery-good-symbolic", "power"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let weak = w.downgrade();
-            let b = button("", move || {
-                launch(&[command])?;
-                close(&weak);
-                Ok(())
-            });
-            b.set_child(Some(
-                &adw::ButtonContent::builder()
-                    .label(label)
-                    .icon_name(ico)
-                    .build(),
-            ));
-            b.set_height_request(46);
-            grid.attach(&b, i as i32 % 2, i as i32 / 2, 1, 1);
-        }
-        group(&page, "", "").add(&grid);
-        let g = group(&page, "", "");
-        applets::profiles(&g);
-        applets::dnd(&g);
-    } else if let Err(e) = applets::show(w, &page, mode) {
+    if let Err(e) = applets::show(w, &page, mode) {
         row(&group(&page, "Unavailable", ""), title, &e.to_string());
     }
     Ok(())

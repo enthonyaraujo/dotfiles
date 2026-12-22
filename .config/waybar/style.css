@@ -113,11 +113,7 @@ window#waybar {
 #cpu,
 #custom-gpu,
 #tray,
-#network,
-#bluetooth,
-#language,
-#wireplumber,
-#battery {
+#language {
     color: @text;
     background-color: transparent;
     border-radius: 4px;
@@ -131,40 +127,34 @@ window#waybar {
 #cpu:hover,
 #custom-gpu:hover,
 #tray:hover,
-#network:hover,
-#bluetooth:hover,
-#language:hover,
-#wireplumber:hover,
-#battery:hover {
+#language:hover {
     background-color: @surface0;
     color: @sky;
 }
 
-#network,
-#bluetooth {
-    min-width: 18px;
-    padding: 0 6px;
+/* One continuous target. Keep module padding inside each clickable area. */
+#quick {
+    margin: 2px 5px 2px 6px;
+    border-radius: 12px;
+    background-color: @surface0;
+    transition: background-color 0.15s ease;
 }
 
-#network.disconnected,
-#network.disabled,
-#bluetooth.disabled,
-#bluetooth.off {
-    color: @overlay0;
+#quick:hover {
+    background-color: alpha(@sky, 0.22);
 }
 
-#memory,
-#cpu,
-#custom-gpu {
+#network, #wireplumber, #battery, #custom-power, #custom-settings {
+    min-width: 15px;
+    padding: 0 4px;
     color: @text;
+    background-color: transparent;
 }
 
-#wireplumber {
-    color: @text;
-}
-
-#wireplumber.muted {
-    color: @overlay0;
+#network { padding-left: 9px; }
+#custom-settings { padding-right: 9px; }
+#network.disconnected, #network.disabled, #wireplumber.muted {
+    color: @subtext0;
 }
 
 #battery.charging {
@@ -189,24 +179,4 @@ window#waybar {
         background-color: @red;
         color: @crust;
     }
-}
-
-#custom-quick,
-#custom-systemMenu {
-    color: @sky;
-    background-color: transparent;
-    min-width: 18px;
-    padding: 0 8px;
-    margin: 0 4px 0 2px;
-    border-radius: 4px;
-    transition: all 0.15s ease;
-}
-
-#custom-quick:hover {
-    background-color: @surface0;
-}
-
-#custom-systemMenu:hover {
-    background-color: @red;
-    color: @crust;
 }

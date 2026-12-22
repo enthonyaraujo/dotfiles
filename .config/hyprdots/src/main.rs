@@ -13,6 +13,7 @@ mod config;
 mod dock;
 mod menu;
 mod panels;
+mod quick;
 mod settings;
 mod setup;
 mod update;
@@ -264,7 +265,13 @@ fn gui(mode: &str) -> Result<()> {
                 let weak = w.downgrade();
                 keys.connect_key_pressed(move |_, key, _, _| {
                     if key == gdk::Key::Escape {
-                        close(&weak);
+                        if let Some(w) = weak.upgrade()
+                            && w.widget_name().starts_with("panel-quick-")
+                        {
+                            report(quick::show(&w, ""));
+                        } else {
+                            close(&weak);
+                        }
                         return glib::Propagation::Stop;
                     }
                     glib::Propagation::Proceed

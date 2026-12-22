@@ -152,6 +152,21 @@ fn waybar_modules() -> Result<()> {
         .collect::<Vec<_>>()
         .join("\n");
     serde_json::from_str::<Unique>(&json)?;
+    let cfg: serde_json::Value = serde_json::from_str(&json)?;
+    let modules = cfg["group/quick"]["modules"].as_array().unwrap();
+    let right = cfg["modules-right"].as_array().unwrap();
+    assert_eq!(right.last().unwrap(), "group/quick");
+    for item in [
+        "network",
+        "wireplumber",
+        "battery",
+        "custom/power",
+        "custom/settings",
+    ] {
+        assert!(modules.iter().any(|v| v == item));
+        assert!(!right.iter().any(|v| v == item));
+        assert_eq!(cfg[item]["on-click"], "$HOME/.config/bin/hyprdots quick");
+    }
     assert!(serde_json::from_str::<Unique>(r#"{"foo":{"k":1,"k":2}}"#).is_err());
     Ok(())
 }

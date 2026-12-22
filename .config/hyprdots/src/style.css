@@ -21,3 +21,30 @@
 
 window.dock, window.dock > contents { min-height: 0; min-width: 0; background: transparent; box-shadow: none; }
 window.dock > contents > box { background: %(mantle)s; border-radius: 12px; }
+
+.quick-content { padding: 18px 20px; }
+.quick-content .power-status { border-radius: 22px; padding: 6px 14px; }
+.quick-content .session { color: %(accent)s; }
+.quick-content .numeric { font-variant-numeric: tabular-nums; font-size: 12px; }
+.quick-content .quick-tile {
+    border-radius: 17px;
+    background: %(surface0)s;
+    color: %(text)s;
+}
+.quick-tile button {
+    min-height: 48px;
+    background: transparent;
+    color: inherit;
+    border-radius: 16px;
+    padding: 6px 12px;
+    box-shadow: none;
+}
+.quick-tile .caption { opacity: 0.84; font-weight: normal; }
+.quick-tile.enabled { background: alpha(%(accent)s, 0.19); color: %(accent)s; }
+.quick-tile button:hover { background: alpha(currentColor, 0.10); }
+.quick-tile button:active { background: alpha(currentColor, 0.17); }
+.quick-tile .details {
+    padding: 6px 8px;
+    border-radius: 0 16px 16px 0;
+    box-shadow: inset 1px 0 alpha(currentColor, 0.18);
+}

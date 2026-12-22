@@ -7,6 +7,9 @@ fn simple(args: &[&str]) -> Result<()> {
 }
 fn slider(g: &adw::PreferencesGroup, name: &str, value: f64, cb: fn(u32) -> Result<()>) {
     let r = row(g, name, "");
+    r.add_suffix(&scale(value, cb));
+}
+pub fn scale(value: f64, cb: fn(u32) -> Result<()>) -> gtk::Scale {
     let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0., 100., 1.);
     scale.set_hexpand(true);
     scale.set_width_request(140);
@@ -25,34 +28,37 @@ fn slider(g: &adw::PreferencesGroup, name: &str, value: f64, cb: fn(u32) -> Resu
         });
         timer.replace(Some(id));
     });
-    r.add_suffix(&scale);
+    scale
+}
+pub fn brightness_value() -> Option<f64> {
+    let value = run(&["brightnessctl", "get"]).ok()?.parse::<f64>().ok()?;
+    let max = run(&["brightnessctl", "max"]).ok()?.parse::<f64>().ok()?;
+    (max > 0.).then_some(value * 100. / max)
+}
+pub fn set_brightness(p: u32) -> Result<()> {
+    simple(&["brightnessctl", "set", &format!("{}%", p.max(1))])
 }
 pub fn brightness(g: &adw::PreferencesGroup) {
-    if let (Ok(v), Ok(m)) = (
-        run(&["brightnessctl", "get"]),
-        run(&["brightnessctl", "max"]),
-    ) && let (Ok(v), Ok(m)) = (v.parse::<f64>(), m.parse::<f64>())
-        && m > 0.
-    {
-        slider(g, "Brightness", 100. * v / m, |p| {
-            simple(&["brightnessctl", "set", &format!("{}%", p.max(1))])
-        });
+    if let Some(value) = brightness_value() {
+        slider(g, "Brightness", value, set_brightness)
     }
 }
 const SINK: &str = "@DEFAULT_AUDIO_SINK@";
+pub fn audio() -> Option<(f64, bool)> {
+    let status = run(&["wpctl", "get-volume", SINK]).ok()?;
+    let v = status.split_whitespace().nth(1)?.parse::<f64>().ok()?;
+    Some((v * 100., status.contains("MUTED")))
+}
+pub fn set_volume(p: u32) -> Result<()> {
+    simple(&["wpctl", "set-volume", SINK, &format!("{p}%")])
+}
+pub fn mute(on: bool) -> Result<()> {
+    simple(&["wpctl", "set-mute", SINK, if on { "1" } else { "0" }])
+}
 pub fn volume(g: &adw::PreferencesGroup) {
-    if let Ok(s) = run(&["wpctl", "get-volume", SINK])
-        && let Some(v) = s
-            .split_whitespace()
-            .nth(1)
-            .and_then(|n| n.parse::<f64>().ok())
-    {
-        slider(g, "Volume", v * 100., |p| {
-            simple(&["wpctl", "set-volume", SINK, &format!("{p}%")])
-        });
-        switch(g, "Mute speakers", s.contains("MUTED"), |b| {
-            simple(&["wpctl", "set-mute", SINK, if b { "1" } else { "0" }])
-        });
+    if let Some((v, muted)) = audio() {
+        slider(g, "Volume", v, set_volume);
+        switch(g, "Mute speakers", muted, mute);
     }
 }
 pub fn dnd(g: &adw::PreferencesGroup) {
@@ -160,9 +166,53 @@ fn wifi_join(ssid: &str, pass: Option<&str>) -> Result<()> {
     );
     Ok(())
 }
+pub fn wireless_state(kind: &str) -> Result<bool> {
+    match kind {
+        "wifi" => Ok(run(&["nmcli", "radio", "wifi"])? == "enabled"),
+        "bluetooth" => Ok(run(&["bluetoothctl", "show"])?.contains("Powered: yes")),
+        _ => bail!("Unknown radio"),
+    }
+}
+pub fn set_wireless(kind: &str, on: bool) -> Result<()> {
+    let state = if on { "on" } else { "off" };
+    match kind {
+        "wifi" => simple(&["nmcli", "radio", "wifi", state]),
+        "bluetooth" => simple(&["bluetoothctl", "power", state]),
+        _ => bail!("Unknown radio"),
+    }
+}
 fn wifi(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     let g = group(page, "", "");
-    let on = run(&["nmcli", "radio", "wifi"])? == "enabled";
+    let on = wireless_state("wifi")?;
+    if let Ok(devices) = run(&["nmcli", "-t", "-f", "TYPE,STATE,DEVICE", "device", "status"]) {
+        for line in devices.lines() {
+            let mut fields = line.splitn(3, ':');
+            if let (Some("ethernet"), Some(state), Some(device)) =
+                (fields.next(), fields.next(), fields.next())
+            {
+                let device = device.to_owned();
+                let connected = state.starts_with("connected");
+                job(
+                    &g,
+                    w,
+                    "Ethernet",
+                    if connected {
+                        "Connected  ·  Disconnect"
+                    } else {
+                        "Connect cable network"
+                    },
+                    move || {
+                        simple(&[
+                            "nmcli",
+                            "device",
+                            if connected { "disconnect" } else { "connect" },
+                            &device,
+                        ])
+                    },
+                );
+            }
+        }
+    }
     job(
         &g,
         w,
@@ -172,7 +222,7 @@ fn wifi(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
             "Turn Wi-Fi on"
         },
         "",
-        move || simple(&["nmcli", "radio", "wifi", if on { "off" } else { "on" }]),
+        move || set_wireless("wifi", !on),
     );
     action(&g, "Advanced Wi-Fi settings", "", || menu::advanced("wifi"));
     if !on {
@@ -263,7 +313,7 @@ fn bluetooth(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     action(&g, "Advanced Bluetooth settings", "", || {
         menu::advanced("bluetooth")
     });
-    let on = run(&["bluetoothctl", "show"])?.contains("Powered: yes");
+    let on = wireless_state("bluetooth")?;
     job(
         &g,
         w,
@@ -273,7 +323,7 @@ fn bluetooth(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
             "Turn Bluetooth on"
         },
         "",
-        move || simple(&["bluetoothctl", "power", if on { "off" } else { "on" }]),
+        move || set_wireless("bluetooth", !on),
     );
     if !on {
         return Ok(());
@@ -319,11 +369,11 @@ fn session(w: &Win, page: &adw::PreferencesPage) {
         ("Suspend", vec!["systemctl", "suspend"]),
         ("Log out", vec!["hyprctl", "dispatch", "hl.dsp.exit()"]),
         ("Restart", vec!["systemctl", "reboot"]),
+        ("Power off", vec!["systemctl", "poweroff"]),
         (
             "Reboot to UEFI firmware",
             vec!["systemctl", "reboot", "--firmware-setup"],
         ),
-        ("Power off", vec!["systemctl", "poweroff"]),
     ] {
         let weak = w.downgrade();
         action(&g, title, "", move || {
@@ -440,6 +490,23 @@ fn wallpaper(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     group(page, "Choose a wallpaper", "").add(&grid);
     Ok(())
 }
+pub fn batteries() -> Vec<(u8, String)> {
+    fs::read_dir("/sys/class/power_supply")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|d| d.file_name().to_string_lossy().starts_with("BAT"))
+        .filter_map(|d| {
+            let cap = fs::read_to_string(d.path().join("capacity"))
+                .ok()?
+                .trim()
+                .parse()
+                .ok()?;
+            let status = fs::read_to_string(d.path().join("status")).unwrap_or_default();
+            Some((cap, status.trim().into()))
+        })
+        .collect()
+}
 pub fn show(w: &Win, page: &adw::PreferencesPage, mode: &str) -> Result<()> {
     match mode {
         "calendar" => calendar(w, page)?,
@@ -449,19 +516,12 @@ pub fn show(w: &Win, page: &adw::PreferencesPage, mode: &str) -> Result<()> {
         "wallpaper" => wallpaper(w, page)?,
         "power" => {
             let g = group(page, "Battery", "");
-            for bat in fs::read_dir("/sys/class/power_supply")?
-                .flatten()
-                .filter(|e| e.file_name().to_string_lossy().starts_with("BAT"))
-            {
-                if let Ok(cap) = fs::read_to_string(bat.path().join("capacity")) {
-                    row(
-                        &g,
-                        &format!("{}%", cap.trim()),
-                        fs::read_to_string(bat.path().join("status"))
-                            .unwrap_or_default()
-                            .trim(),
-                    );
-                }
+            let batteries = batteries();
+            if batteries.is_empty() {
+                row(&g, "AC power", "No battery detected");
+            }
+            for (cap, status) in batteries {
+                row(&g, &format!("{cap}%"), &status);
             }
             profiles(&g);
             brightness(&g);
