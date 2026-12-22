@@ -22,7 +22,7 @@ case "$mode" in
 esac
 
 for file in "waybar/$theme.css" "kitty/themes/$theme.conf" \
-            "dunst/themes/dunstrc.$theme" "dock/style-$theme.css"; do
+            "dunst/themes/dunstrc.$theme"; do
     [[ -r $file ]] || { echo "Missing theme file: $file" >&2; exit 1; }
 done
 
@@ -54,7 +54,6 @@ mv -f hypr/.theme_colors.tmp hypr/theme_colors.lua
 ln -sfn "$theme.css" waybar/current-theme.css
 cp "kitty/themes/$theme.conf" kitty/current-theme.conf
 cp "dunst/themes/dunstrc.$theme" dunst/dunstrc
-cp "dock/style-$theme.css" dock/style.css
 if [[ -f btop/btop.conf ]]; then
     sed -i "s/^color_theme = .*/color_theme = \"$btop\"/" btop/btop.conf
 fi
@@ -73,7 +72,7 @@ gsettings set org.gnome.desktop.interface color-scheme "prefer-$scheme" || true
 gsettings set org.gnome.desktop.interface gtk-theme "$gtk" || true
 gsettings set org.gnome.desktop.interface icon-theme "$icons" || true
 
-# Publish the selection only after all styles are ready for the dock monitor.
+# Publish the selection only after all styles are ready.
 echo "$mode" > theme.mode
 hyprctl reload >/dev/null 2>&1 || true
 killall -SIGUSR2 waybar 2>/dev/null || true
