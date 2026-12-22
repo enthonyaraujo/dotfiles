@@ -42,3 +42,7 @@
 __pycache__/
 *.py[cod]
 .cache/
+
+# Per-user desktop preferences
+/.config/hypr/startup.json
+/.config/hypr/.hyprdots-welcome

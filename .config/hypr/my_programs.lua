@@ -24,8 +24,12 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dunst")
     hl.exec_cmd('test ! -f "$HOME/.config/hypr/startup.json" || python3 "$HOME/.config/bin/startup.py"')
 
+    hl.exec_cmd('test ! -f "$HOME/.config/hypr/.hyprdots-welcome" || "$HOME/.config/bin/settings.py" welcome')
+
     -- Polkit agent and automount (if available)
-    hl.exec_cmd("command -v hyprpolkitagent >/dev/null 2>&1 && hyprpolkitagent")
+    hl.exec_cmd([[for agent in hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent /usr/libexec/hyprpolkitagent; do
+        if command -v "$agent" >/dev/null 2>&1; then exec "$agent"; fi
+    done]])
     hl.exec_cmd("command -v udiskie >/dev/null 2>&1 && udiskie -A")
 end)
 

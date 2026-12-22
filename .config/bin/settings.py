@@ -28,6 +28,7 @@ PAGES = {
     "devices": ("Sound & Connections", "audio-volume-high-symbolic", "audio microphone volume network wifi wi-fi bluetooth"),
     "power": ("Power & Notifications", "battery-good-symbolic", "battery profile do not disturb lock history brightness"),
     "apps": ("Applications", "view-app-grid-symbolic", "default browser files startup terminal"),
+    "welcome": ("Getting Started", "help-browser-symbolic", "welcome tutorial help tips tiling gestures"),
     "advanced": ("System", "emblem-system-symbolic", "advanced editor lua diagnostics programs update"),
 }
 ERRORS = (RuntimeError, OSError, ValueError, GLib.Error, subprocess.SubprocessError)
@@ -542,8 +543,25 @@ class Settings(DesktopWindow):
         editor = next((cmd for cmd in ("nvim", "nano", "vi") if shutil.which(cmd)), "vi")
         self.launch(label, ["kitty", "-e", editor, path], name)
 
+    def page_welcome(self):
+        self.group("Welcome to HyprDots", "Windows tile automatically. Open two apps to try a split, "
+                   "then hold Super and drag with the left button to move or the right button to resize.")
+        self.launch("Open applications", ["rofi", "-show", "drun"], "Super + D")
+        self.action("Pick a color scheme", lambda: self.select("appearance"))
+        self.action("Set up your displays", lambda: self.select("displays"), "Super + P")
+        self.action("Choose your keyboard layout", lambda: self.select("keyboard"))
+        self.group("Moving around", "Swipe left or right with three fingers to switch workspaces. "
+                   "Swipe up to see open windows and down to dismiss the overview.")
+        self.launch("See your workspaces", [cfg.TOOLS / "panels.py"], "Super + Tab")
+        self.launch("Open Quick Settings", [cfg.TOOLS / "panels.py", "quick"], "Super + A")
+        self.action("Explore shortcuts", lambda: self.select("shortcuts"), "Super + /")
+
     def page_advanced(self):
         self.group("System")
+        if not shutil.which("hyprpolkitagent") and not any(os.path.exists(p) for p in
+                ("/usr/lib/hyprpolkitagent/hyprpolkitagent", "/usr/libexec/hyprpolkitagent")):
+            self.rows.add(Adw.ActionRow(title="Hyprpolkitagent not found",
+                subtitle="Administrative prompts require a graphical authentication agent."))
         self.launch("Update system", ["kitty", "--hold", "-e", cfg.TOOLS / "system-update.py"])
         self.launch("System monitor", ["kitty", "-e", "btop"])
         self.group("Session")
@@ -570,6 +588,8 @@ def main():
         win.load_theme()
         win.select(key if key in PAGES else "appearance")
         win.present()
+        if key == "welcome":
+            (cfg.CONFIG / "hypr/.hyprdots-welcome").unlink(missing_ok=True)
         return 0
 
     app.connect("command-line", launch)

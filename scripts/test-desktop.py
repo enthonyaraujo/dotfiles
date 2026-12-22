@@ -14,6 +14,9 @@ import desktop_config as cfg
 import desktop_services as services
 import rofi
 import startup
+import desktop
+from contextlib import redirect_stdout
+import io
 
 
 class SettingsTests(unittest.TestCase):
@@ -74,6 +77,29 @@ class SettingsTests(unittest.TestCase):
             menu.return_value.stdout = "   Settings\n"
             rofi.menu_main()
             start.assert_called_once_with([str(ROOT / "bin/settings.py")])
+
+    def test_deploy_and_restore(self):
+        for fresh in (True, False):
+            target = self.base / str(fresh) / ".config"
+            state = target.parent / "state"
+            main = target / "hypr/hyprland.lua"
+            main.parent.mkdir(parents=True)
+            if not fresh:
+                main.write_text("original")
+            with redirect_stdout(io.StringIO()):
+                desktop.install(target, state)
+                self.assertTrue((target / "bin/settings.py").is_file())
+                self.assertTrue((target / "waybar/current-theme.css").is_symlink())
+                self.assertFalse((target / "gtk-3.0/bookmarks").exists())
+                self.assertEqual((target / "hypr/.hyprdots-welcome").exists(), fresh)
+                (target / "hypr/monitors.lua").write_text("custom")
+                desktop.restore(target, next(state.iterdir()))
+            self.assertFalse((target / "hypr/.hyprdots-welcome").exists())
+            self.assertFalse((target / "bin/settings.py").exists())
+            self.assertEqual((target / "hypr/monitors.lua").read_text(), "custom")
+            self.assertEqual(main.exists(), not fresh)
+            if not fresh:
+                self.assertEqual(main.read_text(), "original")
 
     def test_waybar_no_duplicate_modules(self):
         def unique(pairs):
