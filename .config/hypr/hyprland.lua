@@ -14,6 +14,6 @@ require("monitors")
 require("my_programs")
 require("environmentvariables")
 require("lookandfell")
-require("nvidia")
+-- Use the system GPU by default. For NVIDIA, run switcherooctl launch <command>.
 require("input_keybinds")
 require("window_workspace")
