@@ -276,6 +276,8 @@ class CustomDock(Gtk.ApplicationWindow):
                 mode = THEME_MODE_FILE.read_text().strip().lower()
                 if mode in ("white", "light"):
                     css_path = CONFIG_DIR / "style-light.css"
+                elif mode in ("dracula", "latte", "mocha"):
+                    css_path = CONFIG_DIR / f"style-{mode}.css"
                 else:
                     css_path = CONFIG_DIR / "style-dark.css"
             except Exception:

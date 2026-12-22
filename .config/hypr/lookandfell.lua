@@ -9,10 +9,7 @@ hl.config({
 
         border_size = 2,
 
-        col = {
-            active_border   = { colors = {"rgba(3daee9ee)", "rgba(1d99f3ee)"}, angle = 45 },
-            inactive_border = "rgba(31363bcc)",
-        },
+        col = require("theme_colors"),
 
         resize_on_border = true,
         allow_tearing    = false,

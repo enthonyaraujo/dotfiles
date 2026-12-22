@@ -89,16 +89,20 @@ def theme_menu():
         except Exception:
             pass
 
-    is_white = current_mode in ("white", "light")
+    if current_mode == "light":
+        current_mode = "white"
 
-    keys = (
-        "󰖨   White Theme" + ("  (Active)" if is_white else ""),
-        "󰃭   Dark Theme" + ("  (Active)" if not is_white else ""),
-    )
-    actions = (
-        "~/.config/bin/switch-theme-mode.sh white",
-        "~/.config/bin/switch-theme-mode.sh dark",
-    )
+    themes = {
+        "white": "󰖨   White Theme",
+        "dark": "󰃭   Dark Theme",
+        "dracula": "󰃭   Dracula",
+        "latte": "󰖨   Catppuccin Latte",
+        "mocha": "󰃭   Catppuccin Mocha",
+    }
+    keys = {
+        label + ("  (Active)" if mode == current_mode else ""): mode
+        for mode, label in themes.items()
+    }
 
     options = "\n".join(keys)
     result = subprocess.run(
@@ -115,9 +119,8 @@ def theme_menu():
     ).stdout.strip()
 
     if result in keys:
-        idx = keys.index(result)
-        cmd = os.path.expanduser(actions[idx])
-        subprocess.run(cmd, shell=True)
+        script = os.path.expanduser("~/.config/bin/switch-theme-mode.sh")
+        subprocess.run([script, keys[result]], check=True)
 
 def menu_main():
     keys = (

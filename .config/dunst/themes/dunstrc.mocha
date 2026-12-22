@@ -1,0 +1,45 @@
+[global]
+    frame_color = "#89b4fa"
+    separator_color = frame
+    highlight = "#89b4fa"
+
+    origin = top-center
+    offset = (0, 2)
+    width = (0, 320)
+    corner_radius = 16
+
+    frame_width = 1
+    padding = 16
+    horizontal_padding = 16
+
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+
+    font = "FiraCode Nerd Font 12"
+    alignment = center
+
+    progress_bar = true
+    progress_bar_height = 12
+    progress_bar_corner_radius = 8
+    progress_bar_frame_width = 0
+    progress_bar_min_width = 260
+    progress_bar_max_width = 260
+    progress_bar_color = "#89b4fa"
+
+
+[urgency_low]
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+    frame_color = "#585b70"
+
+
+[urgency_normal]
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+    frame_color = "#89b4fa"
+
+
+[urgency_critical]
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+    frame_color = "#fab387"
