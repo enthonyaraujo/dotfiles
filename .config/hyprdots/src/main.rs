@@ -14,6 +14,7 @@ mod dock;
 mod menu;
 mod panels;
 mod settings;
+mod setup;
 mod update;
 
 fn path(name: &str) -> PathBuf {
@@ -301,6 +302,7 @@ fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     let mode = args.first().map(String::as_str).unwrap_or("settings");
     match mode {
+        "check" | "install" | "restore" => setup::execute(&args),
         "update" => update::execute(args.get(1).is_some_and(|x| x == "--dry-run")),
         "display-guard" => config::guard(),
         "startup" => config::startup(),

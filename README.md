@@ -111,13 +111,13 @@ Disable it to discard this history. Requires systemd, wl-clipboard and cliphist.
 Use a separate checkout with a Lua-capable Hyprland (tested on 0.57.2),
 a current Rust toolchain with Cargo (edition 2024), pkg-config, the GTK 4.12+
 and libadwaita 1.6+ development files and the desktop commands listed by
-the check. Python 3.11+ runs the portable installer and its tests only. A Nerd Font provides menu glyphs.
+the check. A Nerd Font provides menu glyphs.
 
 ```bash
 git clone https://github.com/enthonyaraujo/hyprdots.git ~/hyprdots
 cd ~/hyprdots
-python3 scripts/desktop.py check
-python3 scripts/desktop.py install
+./scripts/desktop check
+./scripts/desktop install
 ```
 
 The portable installer copies the tracked desktop components from the checkout
@@ -160,7 +160,7 @@ a fallback. Power profiles use D-Bus with tuned-ppd or power-profiles-daemon.
 Install an authentication agent such as hyprpolkitagent for graphical privilege
 prompts. Screen sharing requires PipeWire and xdg-desktop-portal-hyprland.
 
-Run `python3 scripts/test-desktop.py` for Rust tests, Waybar checks and isolated deployment and restore tests.
+Run `cargo test --locked --manifest-path .config/hyprdots/Cargo.toml` for Rust tests, Waybar checks and isolated deployment and restore tests.
 
 ### Legacy Arch setup
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run the portable installer from this checkout, including on first use.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# -eq 0 ]]; then set -- check; fi
+case "$1" in
+    check|install|restore) ;;
+    *) echo "Usage: $0 check | install | restore snapshot-NAME" >&2; exit 2 ;;
+esac
+exec cargo run --locked --release --manifest-path .config/hyprdots/Cargo.toml -- "$@"
