@@ -10,7 +10,7 @@ hl.config({
 
         follow_mouse   = 1,
         accel_profile  = "flat",
-        force_no_accel = true,
+        force_no_accel = false,
         sensitivity    = 0,
 
         touchpad = {
@@ -22,8 +22,8 @@ hl.config({
 -- GRAPHICS TABLET AND PER-DEVICE TOUCHPAD
 hl.device({
     name          = "pixa3848:00-093a:3848-touchpad",
-    sensitivity   = 0,
-    accel_profile = "flat",
+    sensitivity   = -0.2,
+    accel_profile = "adaptive",
     scroll_factor = 0.5,
 })
 
