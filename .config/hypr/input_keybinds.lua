@@ -17,7 +17,13 @@ hl.config({
             natural_scroll = true,
         },
     },
+    gestures = {
+        workspace_swipe_invert = true,
+    },
 })
+
+-- Swipe left to move to the workspace on the right, and vice versa.
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- GRAPHICS TABLET AND PER-DEVICE TOUCHPAD
 hl.device({
