@@ -52,7 +52,7 @@ hl.window_rule({
 
 hl.window_rule({
     name   = "hyprdots-centered",
-    match  = { class = "^io[.]hyprdots[.](Calendar|Wallpaper)$" },
+    match  = { class = "^io[.]hyprdots[.](Calendar|Wallpaper|Displays)$" },
     float  = true,
     pin    = true,
     center = true,

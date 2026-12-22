@@ -185,6 +185,9 @@ fn theme_grid(win: &Win, g: &adw::PreferencesGroup) -> Result<()> {
     Ok(())
 }
 pub fn show(win: &Win, key: &str) -> Result<()> {
+    if win.widget_name() == "display-popup" && key == "displays" {
+        return displays::popup(win);
+    }
     let key = PAGES.iter().find(|p| p.0 == key).unwrap_or(&PAGES[0]).0;
     if let Some(action) = win.lookup_action("page") {
         action.activate(Some(&key.to_variant()));
@@ -821,8 +824,9 @@ fn shortcuts(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     search_rows(&g, rows);
     Ok(())
 }
-fn displays(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
+pub fn displays(w: &Win, page: &adw::PreferencesPage) -> Result<()> {
     let monitors = query("monitors")?;
+    displays::map(w, page, &monitors);
     for m in list(&monitors) {
         let output = text(&m["name"]).to_string();
         let g = group(page, &output, text(&m["description"]));

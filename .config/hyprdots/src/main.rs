@@ -10,6 +10,7 @@ use std::{
 };
 mod applets;
 mod config;
+mod displays;
 mod dock;
 mod launcher;
 mod menu;
@@ -221,6 +222,7 @@ fn gui(mode: &str) -> Result<()> {
         "clipboard" => "Clipboard",
         "switcher" => "Switcher",
         "settings" => "Settings",
+        "displays" => "Displays",
         "overview" => "Overview",
         "quick" => "Quick",
         "dock" => "Dock",
@@ -265,7 +267,7 @@ fn gui(mode: &str) -> Result<()> {
                     );
                     return Ok(());
                 }
-                if id != "Settings" {
+                if id != "Settings" && id != "Displays" {
                     w.close();
                     return Ok(());
                 }
@@ -296,7 +298,10 @@ fn gui(mode: &str) -> Result<()> {
             };
             let mode = id.to_ascii_lowercase();
             settings::style(&win)?;
-            if id == "Settings" {
+            if id == "Displays" {
+                win.set_widget_name("display-popup");
+                displays::popup(&win)?
+            } else if id == "Settings" {
                 settings::show(&win, page)?
             } else if matches!(id, "Launcher" | "Themes" | "Clipboard" | "Switcher") {
                 launcher::show(&win, &mode)?;

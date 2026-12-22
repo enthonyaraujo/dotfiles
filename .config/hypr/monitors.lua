@@ -36,3 +36,17 @@ for key in pairs(preferences) do
     local output = key:match("^display:(.+)$")
     if output and not configured[output] then monitor({output = output}) end
 end
+
+-- Ignore initial enumeration and coalesce events from docks.
+local started = os.time()
+local pending
+hl.on("monitor.added", function()
+    if os.time() == started then return end
+    if pending then pending:set_enabled(false) end
+    pending = hl.timer(function()
+        pending = nil
+        if #hl.get_monitors() > 1 then
+            hl.exec_cmd("$HOME/.config/bin/hyprdots displays")
+        end
+    end, { timeout = 600, type = "oneshot" })
+end)
