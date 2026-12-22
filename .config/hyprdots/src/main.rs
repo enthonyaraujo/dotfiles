@@ -258,6 +258,18 @@ fn gui(mode: &str) -> Result<()> {
         let args = cli.arguments();
         let page = args.get(2).and_then(|s| s.to_str()).unwrap_or("appearance");
         let result = (|| -> Result<()> {
+            if id == "Dock" && page == "sync" {
+                let enabled = dock::enabled()?;
+                if let Some(w) = app.active_window() {
+                    if !enabled {
+                        w.close();
+                    }
+                    return Ok(());
+                }
+                if !enabled {
+                    return Ok(());
+                }
+            }
             let win = if let Some(w) = app.active_window() {
                 if id == "Switcher" {
                     gio::prelude::ActionGroupExt::activate_action(

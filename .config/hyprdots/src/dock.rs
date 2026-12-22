@@ -15,6 +15,9 @@ fn pin(id: &str, pinned: bool) -> Result<()> {
     if pinned {
         apps.push(json!(id))
     }
+    save(&cfg)
+}
+fn save(cfg: &V) -> Result<()> {
     let mut bytes = serde_json::to_vec_pretty(&cfg)?;
     bytes.push(b'\n');
     atomic(&path("dock/dock.json"), &bytes)
@@ -310,5 +313,55 @@ pub fn show(w: &Win) -> Result<()> {
             }
         }
     });
+    Ok(())
+}
+
+pub fn enabled() -> Result<bool> {
+    Ok(config()?["enabled"] == true)
+}
+
+pub fn startup() -> Result<()> {
+    if enabled()? {
+        launch(&["dock", "sync"])?;
+    }
+    Ok(())
+}
+
+fn update(key: &str, value: bool) -> Result<()> {
+    let mut cfg = config()?;
+    let previous = cfg[key].take();
+    cfg[key] = json!(value);
+    save(&cfg)?;
+    if key == "enabled"
+        && let Err(err) = launch(&["dock", "sync"])
+    {
+        cfg[key] = previous;
+        save(&cfg)?;
+        return Err(err);
+    }
+    Ok(())
+}
+
+pub fn controls(g: &adw::PreferencesGroup) -> Result<()> {
+    let cfg = config()?;
+    switch(g, "Enable dock", cfg["enabled"] == true, |on| {
+        update("enabled", on)
+    });
+    combo(
+        g,
+        "Visibility",
+        &["Always visible", "Hide when the workspace has windows"],
+        usize::from(cfg["autohide"] == true),
+        |i| update("autohide", i == 1),
+    );
+    switch(g, "Show running apps", cfg["show_running"] != false, |on| {
+        update("show_running", on)
+    });
+    switch(
+        g,
+        "Show app launcher",
+        cfg["show_launcher"] != false,
+        |on| update("show_launcher", on),
+    );
     Ok(())
 }

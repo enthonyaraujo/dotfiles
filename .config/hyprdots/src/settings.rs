@@ -6,7 +6,7 @@ const PAGES: &[(&str, &str, &str, &str)] = &[
         "appearance",
         "Appearance",
         "preferences-desktop-wallpaper-symbolic",
-        "theme latte mocha dracula night light temperature hyprsunset wallpaper blur animation border rounding shadow",
+        "dock autohide launcher running theme latte mocha dracula night light temperature hyprsunset wallpaper blur animation border rounding shadow",
     ),
     (
         "windows",
@@ -464,6 +464,11 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "Choose a background for your desktop",
                 || launch(&["wallpaper"]),
             );
+            dock::controls(&group(
+                page,
+                "Dock",
+                "When hidden, move the pointer to the bottom center to reveal the dock.",
+            ))?;
             if has("hyprsunset") {
                 night::controls(
                     &group(

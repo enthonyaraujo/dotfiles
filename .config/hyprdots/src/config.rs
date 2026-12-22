@@ -274,6 +274,7 @@ fn update_startup(file: &Path, mut set: BTreeSet<String>, id: &str, on: bool) ->
     atomic(file, &serde_json::to_vec_pretty(&set)?)
 }
 pub fn startup() -> Result<()> {
+    report(dock::startup());
     for id in entries()? {
         if id.ends_with(".desktop")
             && !id.contains(['/', '\0'])
