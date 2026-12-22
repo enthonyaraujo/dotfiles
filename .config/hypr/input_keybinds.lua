@@ -40,6 +40,11 @@ local fileManager = fileManager or "dolphin"
 local menu = menu or "rofi -show drun -theme-str 'window { width: 500px; height: 600px; }'"
 
 -- Custom keybinds
+-- Open the Waybar launcher when Super is released on its own.
+for _, key in ipairs({"Super_L", "Super_R"}) do
+    hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("$HOME/.config/bin/rofi.py"), { release = true })
+end
+
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("python3 /$HOME/.config/bin/menu_system.py"))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("firefox"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("code"))
