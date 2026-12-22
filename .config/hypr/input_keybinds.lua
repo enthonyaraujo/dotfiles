@@ -149,3 +149,28 @@ bind("Reduce width", mainMod .. " + SHIFT + left",  hl.dsp.window.resize({ x = -
 bind("Increase width", mainMod .. " + SHIFT + right", hl.dsp.window.resize({ x = 10,  y = 0,  relative = true }), { repeating = true })
 bind("Reduce height", mainMod .. " + SHIFT + up",    hl.dsp.window.resize({ x = 0,   y = -10, relative = true }), { repeating = true })
 bind("Increase height", mainMod .. " + SHIFT + down",  hl.dsp.window.resize({ x = 0,   y = 10,  relative = true }), { repeating = true })
+
+-- Dismiss transient panels on a real click, not on focus-follows-mouse.
+local popups = {
+    Quick = true, Launcher = true, Themes = true, Clipboard = true,
+    Calendar = true, Session = true, Overview = true, Switcher = true,
+    Volume = true, Wifi = true, Bluetooth = true, Power = true, Wallpaper = true,
+}
+
+local function dismiss_outside()
+    local p = hl.get_cursor_pos()
+    if not p then return end
+    for _, w in ipairs(hl.get_windows({ mapped = true })) do
+        local id = w.class:match("^io%.aether%.(%a+)$")
+        if popups[id] and w.visible then
+            local at, size = w.at, w.size
+            if p.x < at.x or p.y < at.y or p.x >= at.x + size.x or p.y >= at.y + size.y then
+                hl.exec_cmd("gapplication action io.aether." .. id .. " close")
+            end
+        end
+    end
+end
+
+for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(button, dismiss_outside, { non_consuming = true })
+end
