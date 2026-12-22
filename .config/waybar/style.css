@@ -26,9 +26,11 @@ window#waybar {
    Custom Launcher
    ========================= */
 #custom-launcher {
-    font-size: 14px;
-    color: @sky;
-    background: transparent;
+    min-width: 18px;
+    background-image: url("aether.svg");
+    background-size: 18px 18px;
+    background-position: center;
+    background-repeat: no-repeat;
     padding: 0 8px;
     margin: 0 2px;
     transition: all 0.2s ease;
