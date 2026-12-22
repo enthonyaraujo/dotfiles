@@ -22,6 +22,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("dunst")
+    hl.exec_cmd('test ! -f "$HOME/.config/hypr/startup.json" || python3 "$HOME/.config/bin/startup.py"')
 
     -- Polkit agent and automount (if available)
     hl.exec_cmd("command -v hyprpolkitagent >/dev/null 2>&1 && hyprpolkitagent")

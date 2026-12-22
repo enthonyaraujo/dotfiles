@@ -60,15 +60,19 @@ if [[ -f btop/btop.conf ]]; then
     sed -i "s/^color_theme = .*/color_theme = \"$btop\"/" btop/btop.conf
 fi
 
+icons=Adwaita
+for dir in "$HOME/.icons" "${XDG_DATA_HOME:-$HOME/.local/share}/icons" /usr/local/share/icons /usr/share/icons; do
+    if [[ -f $dir/kora/index.theme ]]; then icons=kora; break; fi
+done
 for settings in gtk-{3,4}.0/settings.ini; do
     [[ -f $settings ]] || continue
     sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$gtk/
-            s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=kora/
+            s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/
             s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$prefer_dark/" "$settings"
 done
 gsettings set org.gnome.desktop.interface color-scheme "prefer-$scheme" || true
 gsettings set org.gnome.desktop.interface gtk-theme "$gtk" || true
-gsettings set org.gnome.desktop.interface icon-theme kora || true
+gsettings set org.gnome.desktop.interface icon-theme "$icons" || true
 
 # Publish the selection only after all styles are ready for the dock monitor.
 echo "$mode" > theme.mode

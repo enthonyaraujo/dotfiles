@@ -4,47 +4,9 @@ import os
 import subprocess
 
 def config_menu():
-    app_keys = (
-        "󰍹   Monitors",
-        "󰫧   Environment Variables",
-        "   Mouse and Keyboard",
-        "󰀻   Programs",
-        "   Workspaces",
-        "   Audio Manager",
-        "   Bluetooth Manager",
-        )
-        
-    app_actions = (
-        "sh -c 'TERMINAL=kitty EDITOR=nvim kitty nvim ~/.config/hypr/monitors.conf'",  # monitors
-        "sh -c 'TERMINAL=kitty EDITOR=nvim kitty nvim ~/.config/hypr/environmentvariables.conf'",  # environment_variables
-        "sh -c 'TERMINAL=kitty EDITOR=nvim kitty nvim ~/.config/hypr/input_keybinds.conf'",  # input and keybindings
-        "sh -c 'TERMINAL=kitty EDITOR=nvim kitty nvim ~/.config/hypr/my_programs.conf'",  # autostart
-        "sh -c 'TERMINAL=kitty EDITOR=nvim kitty nvim ~/.config/hypr/window_workspaces.conf'",
-        "pavucontrol",
-        "blueman-manager",
-    )
-    options = "\n".join(app_keys)
-    result = subprocess.run(
-        [
-            "rofi",
-            "-dmenu",
-            "-p", "",
-            "-lines", str(len(app_keys)),
-            "-theme-str", "window { width: 450px; }"
-        ],
-        input=options,
-        text=True,
-        stdout=subprocess.PIPE
-    ).stdout.strip()
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.py")
+    subprocess.Popen([script])
 
-    if result in app_keys:
-        action = app_actions[app_keys.index(result)]
-        if action == "back":
-            menu_main()
-        elif action.startswith("sh -c"):  
-            subprocess.Popen(action, shell=True)
-        else:
-            subprocess.Popen(action.split())
 
 def system_menu():
     keys = (
