@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
 # Compile the GTK front end and replace the launcher atomically.
 set -euo pipefail
+build_only=false
+for arg in "$@"; do
+    case "$arg" in
+        --build-only) build_only=true ;;
+        --thin-lto) export CARGO_PROFILE_RELEASE_LTO=thin ;;
+        *) printf 'Usage: %s [--build-only] [--thin-lto]\n' "$0" >&2; exit 2 ;;
+    esac
+done
 root=$(cd "$(dirname "$0")/.." && pwd)
 project="$root/.config/aether"
 cargo build --manifest-path "$project/Cargo.toml" --target-dir "$project/target" --release --locked
 binary="$project/target/release/aether"
-if [[ $# -eq 1 && $1 == --build-only ]]; then
+if [[ $build_only == true ]]; then
     printf '%s\n' "$binary"
     exit 0
 fi
