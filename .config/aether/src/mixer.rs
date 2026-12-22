@@ -144,11 +144,12 @@ impl Mixer {
         let mixer = self.clone();
         glib::spawn_future_local(async move {
             while mixer.dirty.replace(false) {
-                let Ok((volume, inputs)) =
-                    gio::spawn_blocking(|| (applets::audio(), streams())).await
-                else {
-                    break;
-                };
+                let volume = gio::spawn_blocking(applets::audio);
+                let inputs = gio::spawn_blocking(streams);
+                let volume = volume.await.ok().flatten();
+                let inputs = inputs
+                    .await
+                    .unwrap_or_else(|_| Err(anyhow::anyhow!("Audio query failed")));
                 let Some(container) = mixer.container.upgrade() else {
                     break;
                 };
@@ -235,7 +236,6 @@ pub fn show(page: &adw::PreferencesPage) {
     let tracks = gtk::Box::new(Vertical, 0);
     let status = hint("Loading…");
     tracks.append(&status);
-    g.add(&tracks);
     let mixer = Rc::new(Mixer {
         container: tracks.downgrade(),
         tracks: RefCell::default(),
@@ -273,6 +273,9 @@ pub fn show(page: &adw::PreferencesPage) {
             p.force_exit()
         }
     });
+    // Quick Settings already has a mapped parent. Adding the child can
+    // synchronously emit map, so both handlers must be registered first.
+    g.add(&tracks);
 }
 #[test]
 fn mixer_event_filter() {

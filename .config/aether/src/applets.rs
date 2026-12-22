@@ -574,6 +574,55 @@ pub fn batteries() -> Vec<(u8, String)> {
         })
         .collect()
 }
+fn audio_devices(w: &Win, page: &adw::PreferencesPage) {
+    let controls = group(page, "", "");
+    let outputs = group(page, "Audio output", "");
+    let controls = controls.downgrade();
+    let outputs = outputs.downgrade();
+    let window = w.downgrade();
+    glib::spawn_future_local(async move {
+        let mic = gio::spawn_blocking(|| run(&["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]));
+        let sinks = gio::spawn_blocking(|| -> Result<V> {
+            Ok(serde_json::from_str(&run(&[
+                "pactl", "-f", "json", "list", "sinks",
+            ])?)?)
+        });
+        let default = gio::spawn_blocking(|| run(&["pactl", "get-default-sink"]));
+        let mic = mic.await;
+        let Some(g) = controls.upgrade() else { return };
+        if let Ok(Ok(m)) = mic {
+            switch(&g, "Mute microphone", m.contains("MUTED"), |on| {
+                simple(&[
+                    "wpctl",
+                    "set-mute",
+                    "@DEFAULT_AUDIO_SOURCE@",
+                    if on { "1" } else { "0" },
+                ])
+            });
+        }
+        action(&g, "Advanced sound settings", "", || {
+            menu::advanced("sound")
+        });
+        let result = (sinks.await, default.await);
+        let (Some(g), Some(w)) = (outputs.upgrade(), window.upgrade()) else {
+            return;
+        };
+        let (Ok(Ok(sinks)), Ok(Ok(default))) = result else {
+            row(&g, "Audio outputs unavailable", "Check pactl.");
+            return;
+        };
+        for s in list(&sinks) {
+            let name = text(&s["name"]).to_owned();
+            job(
+                &g,
+                &w,
+                text(&s["description"]),
+                if name == default { "Active" } else { "Select" },
+                move || simple(&["pactl", "set-default-sink", &name]),
+            );
+        }
+    });
+}
 pub fn show(w: &Win, page: &adw::PreferencesPage, mode: &str) -> Result<()> {
     match mode {
         "calendar" => calendar(w, page)?,
@@ -598,33 +647,7 @@ pub fn show(w: &Win, page: &adw::PreferencesPage, mode: &str) -> Result<()> {
         }
         "volume" => {
             mixer::show(page);
-            let g = group(page, "", "");
-            if let Ok(m) = run(&["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]) {
-                switch(&g, "Mute microphone", m.contains("MUTED"), |on| {
-                    simple(&[
-                        "wpctl",
-                        "set-mute",
-                        "@DEFAULT_AUDIO_SOURCE@",
-                        if on { "1" } else { "0" },
-                    ])
-                });
-            }
-            action(&g, "Advanced sound settings", "", || {
-                menu::advanced("sound")
-            });
-            let g = group(page, "Audio output", "");
-            let sinks: V = serde_json::from_str(&run(&["pactl", "-f", "json", "list", "sinks"])?)?;
-            let default = run(&["pactl", "get-default-sink"])?;
-            for s in list(&sinks) {
-                let name = text(&s["name"]).to_owned();
-                job(
-                    &g,
-                    w,
-                    text(&s["description"]),
-                    if name == default { "Active" } else { "Select" },
-                    move || simple(&["pactl", "set-default-sink", &name]),
-                );
-            }
+            audio_devices(w, page);
         }
         _ => bail!("Unknown applet"),
     }

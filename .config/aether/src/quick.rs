@@ -377,13 +377,7 @@ mod tests {
                     .emit_clicked();
                 Ok(())
             };
-            let start = std::time::Instant::now();
-            while find_button(w.upcast_ref(), tip).is_none()
-                && start.elapsed() < Duration::from_secs(4)
-            {
-                glib::MainContext::default().iteration(false);
-                std::thread::sleep(Duration::from_millis(2));
-            }
+            wait_until(|| find_button(w.upcast_ref(), tip).is_some())?;
             click(tip)?;
             assert_eq!(w.widget_name(), format!("panel-quick-{section}"));
             click("Refresh")?;
@@ -392,6 +386,51 @@ mod tests {
             assert_eq!(w.widget_name(), "panel-quick");
         }
         w.close();
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "Requires GTK and an active audio sink"]
+    fn mixer_loads_in_an_already_visible_window() -> Result<()> {
+        gtk::test_synced(|| {
+            adw::init()?;
+            let w = Win::builder().build();
+            settings::style(&w)?;
+            show(&w, "")?;
+            w.present();
+            let click = |tip: &str| -> Result<()> {
+                find_button(w.upcast_ref(), tip)
+                    .context("Missing audio navigation button")?
+                    .emit_clicked();
+                Ok(())
+            };
+            for tip in ["Volume mixer", "Audio settings"] {
+                wait_until(|| w.is_mapped() && find_button(w.upcast_ref(), tip).is_some())?;
+                for action in [tip, "Refresh"] {
+                    click(action)?;
+                    wait_until(|| {
+                        ["Mute", "Unmute"].iter().any(|label| {
+                            find_button(w.upcast_ref(), label).is_some_and(|b| b.is_mapped())
+                        })
+                    })?;
+                }
+                click("Back to Quick Settings")?;
+            }
+            w.close();
+            Ok(())
+        })
+    }
+
+    fn wait_until(ready: impl Fn() -> bool) -> Result<()> {
+        let start = std::time::Instant::now();
+        while !ready() {
+            ensure!(
+                start.elapsed() < Duration::from_secs(3),
+                "Timed out waiting for a visible control"
+            );
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(2));
+        }
         Ok(())
     }
 }
