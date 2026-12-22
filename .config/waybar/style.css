@@ -138,7 +138,7 @@ window#waybar {
     background-color: alpha(@sky, 0.22);
 }
 
-#network, #wireplumber, #battery, #custom-power, #custom-settings {
+#network, #wireplumber, #battery, #custom-power {
     min-width: 15px;
     padding: 0 4px;
     color: @text;
@@ -146,7 +146,7 @@ window#waybar {
 }
 
 #network { padding-left: 9px; }
-#custom-settings { padding-right: 9px; }
+#custom-power { padding-right: 9px; }
 #network.disconnected, #network.disabled, #wireplumber.muted {
     color: @subtext0;
 }

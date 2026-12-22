@@ -142,7 +142,6 @@ fn waybar_modules() -> Result<()> {
         "wireplumber",
         "battery",
         "custom/power",
-        "custom/settings",
     ] {
         assert!(modules.iter().any(|v| v == item));
         assert!(!right.iter().any(|v| v == item));
