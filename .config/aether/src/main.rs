@@ -246,7 +246,11 @@ fn gui(mode: &str) -> Result<()> {
         let weak = app.downgrade();
         quit.connect_activate(move |_, _| {
             if let Some(app) = weak.upgrade() {
-                app.quit();
+                if let Some(win) = app.active_window() {
+                    win.close();
+                } else {
+                    app.quit();
+                }
             }
         });
         app.add_action(&quit);

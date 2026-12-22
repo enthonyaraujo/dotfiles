@@ -10,13 +10,20 @@ fn slider(g: &adw::PreferencesGroup, name: &str, value: f64, cb: fn(u32) -> Resu
     r.add_suffix(&scale(value, cb));
 }
 pub fn scale(value: f64, cb: impl Fn(u32) -> Result<()> + 'static) -> gtk::Scale {
+    synced_scale(value, cb).0
+}
+pub fn synced_scale(
+    value: f64,
+    cb: impl Fn(u32) -> Result<()> + 'static,
+) -> (gtk::Scale, impl Fn(f64)) {
     let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0., 100., 1.);
     scale.set_hexpand(true);
     scale.set_width_request(140);
     scale.set_value(value);
     let cb = std::rc::Rc::new(cb);
     let timer = std::rc::Rc::new(std::cell::RefCell::new(None::<glib::SourceId>));
-    scale.connect_value_changed(move |s| {
+    let editing = timer.clone();
+    let handler = scale.connect_value_changed(move |s| {
         if let Some(id) = timer.take() {
             id.remove()
         }
@@ -30,7 +37,17 @@ pub fn scale(value: f64, cb: impl Fn(u32) -> Result<()> + 'static) -> gtk::Scale
         });
         timer.replace(Some(id));
     });
-    scale
+    let weak = scale.downgrade();
+    (scale, move |level| {
+        if let Some(s) = weak.upgrade()
+            && editing.borrow().is_none()
+            && !s.state_flags().contains(gtk::StateFlags::ACTIVE)
+        {
+            s.block_signal(&handler);
+            s.set_value(level);
+            s.unblock_signal(&handler);
+        }
+    })
 }
 pub fn brightness_value() -> Option<f64> {
     let value = run(&["brightnessctl", "get"]).ok()?.parse::<f64>().ok()?;

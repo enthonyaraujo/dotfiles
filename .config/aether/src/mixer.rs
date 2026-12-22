@@ -1,5 +1,10 @@
 use super::*;
 use gtk::Orientation::Vertical;
+use std::{
+    cell::{Cell, RefCell},
+    collections::BTreeMap,
+    rc::Rc,
+};
 
 struct Stream {
     id: u64,
@@ -36,13 +41,12 @@ fn streams() -> Result<Vec<Stream>> {
     let inputs: V = serde_json::from_str(&run(&["pactl", "-f", "json", "list", "sink-inputs"])?)?;
     Ok(list(&inputs).iter().filter_map(stream).collect())
 }
-fn control(
-    id: Option<u64>,
-    name: &str,
-    level: f64,
-    muted: bool,
-    app: Option<gio::Icon>,
-) -> gtk::Box {
+struct Track {
+    widget: gtk::Box,
+    sync: Box<dyn Fn(f64, bool)>,
+    name: String,
+}
+fn control(id: Option<u64>, name: &str, level: f64, muted: bool, app: Option<gio::Icon>) -> Track {
     let b = gtk::Button::new();
     let display = |b: &gtk::Button, off: bool| {
         b.set_tooltip_text(Some(if off { "Unmute" } else { "Mute" }));
@@ -53,7 +57,8 @@ fn control(
         });
     };
     display(&b, muted);
-    let state = std::cell::Cell::new(muted);
+    let current = Rc::new(Cell::new(muted));
+    let state = current.clone();
     b.connect_clicked(move |button| {
         let off = !state.get();
         let result = match id {
@@ -74,7 +79,7 @@ fn control(
             Err(e) => notify(e),
         }
     });
-    let scale = applets::scale(level, move |v| match id {
+    let (scale, update) = applets::synced_scale(level, move |v| match id {
         Some(i) => run(&[
             "pactl",
             "set-sink-input-volume",
@@ -99,66 +104,182 @@ fn control(
     header.append(&label);
     line.append(&header);
     line.append(&quick::level(&b, scale, name));
-    line
+    Track {
+        widget: line,
+        name: name.into(),
+        sync: Box::new(move |vol, off| {
+            update(vol);
+            if current.replace(off) != off {
+                display(&b, off)
+            }
+        }),
+    }
+}
+
+fn relevant(event: &str) -> bool {
+    event.contains(" on sink-input #")
+        || event.contains(" on sink #")
+        || event.contains(" on server #")
+}
+fn subscribe() -> Result<gio::Subprocess> {
+    let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::STDOUT_PIPE);
+    launcher.setenv("LC_ALL", "C", true);
+    Ok(launcher.spawn(&["pactl".as_ref(), "subscribe".as_ref()])?)
+}
+
+struct Mixer {
+    container: glib::WeakRef<gtk::Box>,
+    tracks: RefCell<BTreeMap<Option<u64>, Track>>,
+    apps: std::cell::OnceCell<Vec<gio::AppInfo>>,
+    status: gtk::Label,
+    running: Cell<bool>,
+    dirty: Cell<bool>,
+}
+impl Mixer {
+    fn request(self: &Rc<Self>) {
+        self.dirty.set(true);
+        if self.running.replace(true) {
+            return;
+        }
+        let mixer = self.clone();
+        glib::spawn_future_local(async move {
+            while mixer.dirty.replace(false) {
+                let Ok((volume, inputs)) =
+                    gio::spawn_blocking(|| (applets::audio(), streams())).await
+                else {
+                    break;
+                };
+                let Some(container) = mixer.container.upgrade() else {
+                    break;
+                };
+                mixer.render(&container, volume, inputs);
+                // Merge bursts from dragging sliders without polling while idle.
+                glib::timeout_future(Duration::from_millis(85)).await;
+            }
+            mixer.running.set(false);
+        });
+    }
+    fn render(
+        &self,
+        container: &gtk::Box,
+        volume: Option<(f64, bool)>,
+        inputs: Result<Vec<Stream>>,
+    ) {
+        let mut tracks = self.tracks.borrow_mut();
+        let mut active = Vec::new();
+        let message = match &inputs {
+            Err(_) => "App volume unavailable. Check pactl.",
+            Ok(v) if v.is_empty() => "Play audio to adjust app volumes.",
+            _ => "",
+        };
+        self.status.set_label(message);
+        self.status.set_visible(!message.is_empty());
+        let master = volume.map(|(level, muted)| {
+            (
+                None,
+                Stream {
+                    id: 0,
+                    name: "System volume".into(),
+                    icon: String::new(),
+                    level,
+                    muted,
+                },
+            )
+        });
+        let inputs = inputs
+            .unwrap_or_default()
+            .into_iter()
+            .map(|s| (Some(s.id), s));
+        for (id, s) in master.into_iter().chain(inputs) {
+            active.push(id);
+            if let Some(track) = tracks.get(&id)
+                && track.name == s.name
+            {
+                (track.sync)(s.level, s.muted);
+                continue;
+            }
+            let icon = id.map(|_| {
+                dock::identify(&s.name, self.apps.get_or_init(gio::AppInfo::all))
+                    .and_then(|a| a.icon())
+                    .unwrap_or_else(|| {
+                        gio::ThemedIcon::new(if s.icon.is_empty() {
+                            "audio-x-generic-symbolic"
+                        } else {
+                            &s.icon
+                        })
+                        .upcast()
+                    })
+            });
+            let track = control(id, &s.name, s.level, s.muted, icon);
+            if id.is_none() {
+                container.prepend(&track.widget)
+            } else {
+                container.append(&track.widget)
+            }
+            if let Some(old) = tracks.insert(id, track) {
+                container.remove(&old.widget)
+            }
+        }
+        tracks.retain(|id, t| {
+            if active.contains(id) {
+                true
+            } else {
+                container.remove(&t.widget);
+                false
+            }
+        });
+    }
 }
 pub fn show(page: &adw::PreferencesPage) {
     let g = group(page, "Volume mixer", "");
-    if let Some((level, muted)) = applets::audio() {
-        g.add(&control(None, "System volume", level, muted, None));
-    }
     let tracks = gtk::Box::new(Vertical, 0);
+    let status = hint("Loading…");
+    tracks.append(&status);
     g.add(&tracks);
-    let weak = tracks.downgrade();
-    glib::spawn_future_local(async move {
-        let mut previous = None;
-        let apps = gio::AppInfo::all();
-        loop {
-            let Ok(result) = gio::spawn_blocking(streams).await else {
-                return;
-            };
-            {
-                let Some(tracks) = weak.upgrade() else { return };
-                let Ok(inputs) = result else {
-                    while let Some(child) = tracks.first_child() {
-                        tracks.remove(&child)
-                    }
-                    tracks.append(&hint("App volume unavailable. Check pactl."));
-                    return;
-                };
-                // Leave sliders intact while the user is dragging.
-                let ids = inputs
-                    .iter()
-                    .map(|s| (s.id, s.name.clone()))
-                    .collect::<Vec<_>>();
-                if previous.as_ref() != Some(&ids) {
-                    previous = Some(ids);
-                    while let Some(child) = tracks.first_child() {
-                        tracks.remove(&child)
-                    }
-                    if inputs.is_empty() {
-                        tracks.append(&hint("Play audio to adjust app volumes."));
-                    }
-                    for s in inputs {
-                        let icon = dock::identify(&s.name, &apps)
-                            .and_then(|a| a.icon())
-                            .unwrap_or_else(|| {
-                                gio::ThemedIcon::new(if s.icon.is_empty() {
-                                    "audio-x-generic-symbolic"
-                                } else {
-                                    &s.icon
-                                })
-                                .upcast()
-                            });
-                        tracks.append(&control(Some(s.id), &s.name, s.level, s.muted, Some(icon)));
-                    }
+    let mixer = Rc::new(Mixer {
+        container: tracks.downgrade(),
+        tracks: RefCell::default(),
+        apps: Default::default(),
+        status,
+        running: Cell::new(false),
+        dirty: Cell::new(false),
+    });
+    let subscription = Rc::new(RefCell::new(None::<gio::Subprocess>));
+    let active = subscription.clone();
+    tracks.connect_map(move |_| {
+        let process = subscribe();
+        mixer.request();
+        let Ok(process) = process else { return };
+        let Some(stdout) = process.stdout_pipe() else {
+            process.force_exit();
+            return;
+        };
+        let input = gio::DataInputStream::new(&stdout);
+        active.replace(Some(process));
+        let weak = Rc::downgrade(&mixer);
+        glib::spawn_future_local(async move {
+            while let Ok(Some(line)) = input.read_line_future(glib::Priority::DEFAULT).await {
+                let Some(m) = weak.upgrade() else { break };
+                if relevant(&String::from_utf8_lossy(&line)) {
+                    m.request()
                 }
             }
-            glib::timeout_future(Duration::from_secs(2)).await;
-            if !weak.upgrade().is_some_and(|w| w.is_mapped()) {
-                return;
-            }
+        });
+    });
+    tracks.connect_unmap(move |_| {
+        if let Some(p) = subscription.take()
+            && p.identifier().is_some()
+        {
+            p.force_exit()
         }
     });
+}
+#[test]
+fn mixer_event_filter() {
+    assert!(relevant("Event 'change' on sink-input #24"));
+    assert!(relevant("Event 'new' on sink #2"));
+    assert!(!relevant("Event 'new' on client #1"));
+    assert!(!relevant("Event 'change' on source #1"));
 }
 fn hint(s: &str) -> gtk::Label {
     let label = gtk::Label::new(Some(s));
