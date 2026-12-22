@@ -6,6 +6,19 @@ Hyprland dotfiles with Waybar, five themes and a launcher and settings panel bui
 
 ![Aether desktop](preview/desktop.png)
 
+<details>
+<summary>More screenshots</summary>
+
+![Aether desktop with the dock enabled](preview/dock.png)
+
+| App launcher | Quick Settings |
+|:---:|:---:|
+| ![Application search](preview/launcher.png) | ![Quick Settings panel](preview/quick-settings.png) |
+| **Settings** | **Themes** |
+| ![Appearance settings](preview/settings.png) | ![Theme picker](preview/themes.png) |
+
+</details>
+
 ## Install
 
 Use a separate checkout. You’ll need Hyprland with Lua support, Rust (edition 2024), Cargo, pkg-config and development files for GTK 4.12+ and libadwaita 1.6+.
