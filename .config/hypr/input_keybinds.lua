@@ -91,7 +91,7 @@ bind("Lock screen", mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 -- Default system and window keybinds
 bind("Terminal", mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 bind("Close window", mainMod .. " + C", hl.dsp.window.close())
-bind("Log out", mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+bind("Log out", mainMod .. " + M", hl.dsp.exec_cmd("if command -v hyprshutdown >/dev/null 2>&1; then exec hyprshutdown; else hyprctl dispatch 'hl.dsp.exit()'"))
 bind("File manager", mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 bind("Toggle floating", mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 bind("Applications", mainMod .. " + D", hl.dsp.exec_cmd(menu))

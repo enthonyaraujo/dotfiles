@@ -12,6 +12,7 @@ mod applets;
 mod config;
 mod dock;
 mod menu;
+mod night;
 mod panels;
 mod quick;
 mod settings;

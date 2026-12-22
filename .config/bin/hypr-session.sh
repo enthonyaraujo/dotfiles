@@ -6,6 +6,18 @@ for var in DISPLAY XDG_SESSION_TYPE; do
     if [[ -n ${!var:-} ]]; then vars+=("$var"); fi
 done
 dbus-update-activation-environment --systemd "${vars[@]}"
+
+# Start session services after importing the Wayland environment.
+if ! systemctl --user start hyprpolkitagent.service 2>/dev/null; then
+    for agent in hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent /usr/libexec/hyprpolkitagent; do
+        if command -v "$agent" >/dev/null; then "$agent" & break; fi
+    done
+fi
+sunset="$HOME/.config/hypr/hyprsunset.conf"
+if [[ -f $sunset ]] && grep -q '^# HyprDots night light [1-4] ' "$sunset"; then
+    systemctl --user start hyprsunset.service || true
+fi
+
 if ! command -v systemd-run >/dev/null || systemctl --user is-active --quiet graphical-session.target; then
     exit 0
 fi

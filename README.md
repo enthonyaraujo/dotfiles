@@ -67,6 +67,11 @@ or closes the panel. The power button asks for confirmation before shutdown.
 
 ![Quick Settings](preview/quick-settings.png)
 
+Night light uses hyprsunset. Choose a schedule and color temperature in
+Settings → Appearance. The Quick Settings switch selects manual On or Off.
+Custom hyprsunset.conf files are preserved. The session starts hyprpolkitagent
+and uses hyprshutdown for logout, restart and power off when installed.
+
 Settings writes validated overrides to `~/.config/hypr/preferences.lua`.
 Use the undo button to restore the current section. Keep hand-written rules
 in the original Lua modules, accessible from **System**. Monitor settings
@@ -162,7 +167,7 @@ by the installer from the same checkout. Restore preserves files edited after
 deployment. Review those paths manually if needed.
 
 The GTK panels use NetworkManager, BlueZ and PipeWire. Advanced panels prefer
-nm-connection-editor, blueman-manager and pavucontrol, with GNOME Settings as
+nm-connection-editor, blueman-manager and hyprpwcenter (or pavucontrol), with GNOME Settings as
 a fallback. Power profiles use D-Bus with tuned-ppd or power-profiles-daemon.
 Install an authentication agent such as hyprpolkitagent for graphical privilege
 prompts. Screen sharing requires PipeWire and xdg-desktop-portal-hyprland.

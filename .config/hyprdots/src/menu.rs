@@ -74,6 +74,9 @@ pub fn terminal_update() -> Result<()> {
     ])
 }
 pub fn advanced(panel: &str) -> Result<()> {
+    if panel == "sound" && has("hyprpwcenter") {
+        return spawn(&["hyprpwcenter"]);
+    }
     let tool = match panel {
         "sound" => "pavucontrol",
         "wifi" => "nm-connection-editor",

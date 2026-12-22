@@ -27,7 +27,16 @@ fn check() -> Result<()> {
     let missing = |tools: &str| {
         tools
             .split_whitespace()
-            .filter(|tool| !has(tool))
+            .filter(|tool| {
+                !has(tool)
+                    && !(*tool == "hyprpolkitagent"
+                        && [
+                            "/usr/libexec/hyprpolkitagent",
+                            "/usr/lib/hyprpolkitagent/hyprpolkitagent",
+                        ]
+                        .iter()
+                        .any(|p| Path::new(p).is_file()))
+            })
             .map(str::to_owned)
             .collect::<Vec<_>>()
     };
@@ -35,7 +44,7 @@ fn check() -> Result<()> {
         "git Hyprland hyprctl waybar rofi kitty hyprpaper hypridle hyprlock dunst dunstctl notify-send wpctl cargo rustc pkg-config",
     );
     let optional = missing(
-        "pavucontrol nm-connection-editor blueman-manager gnome-control-center hyprpolkitagent nmcli bluetoothctl busctl pactl upower brightnessctl playerctl grim slurp swappy cliphist wl-copy wl-paste nautilus btop fastfetch",
+        "hyprpwcenter hyprsunset hyprshutdown pavucontrol nm-connection-editor blueman-manager gnome-control-center hyprpolkitagent nmcli bluetoothctl busctl pactl upower brightnessctl playerctl grim slurp swappy cliphist wl-copy wl-paste nautilus btop fastfetch",
     );
     if has("pkg-config") {
         for (pkg, min) in [("gtk4", "4.12"), ("libadwaita-1", "1.6")] {

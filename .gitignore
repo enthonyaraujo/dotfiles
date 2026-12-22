@@ -48,3 +48,5 @@ __pycache__/
 # Per-user desktop preferences
 /.config/hypr/startup.json
 /.config/hypr/.hyprdots-welcome
+
+/.config/hypr/hyprsunset.conf

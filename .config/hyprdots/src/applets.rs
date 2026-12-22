@@ -391,7 +391,11 @@ fn session(w: &Win, page: &adw::PreferencesPage) {
             d.add_response("cancel", "Cancel");
             d.add_response("confirm", title);
             d.set_response_appearance("confirm", adw::ResponseAppearance::Destructive);
-            let args = args.clone();
+            let args = if has("hyprshutdown") {
+                session_command(&args)
+            } else {
+                args.clone()
+            };
             let weak = w.downgrade();
             d.connect_response(Some("confirm"), move |_, _| {
                 report(spawn(&args));
@@ -562,4 +566,40 @@ pub fn show(w: &Win, page: &adw::PreferencesPage, mode: &str) -> Result<()> {
         _ => bail!("Unknown applet"),
     }
     Ok(())
+}
+
+fn session_command<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    match args {
+        ["hyprctl", "dispatch", "hl.dsp.exit()"] => {
+            vec!["hyprshutdown", "--top-label", "Logging out…"]
+        }
+        ["systemctl", "reboot"] => vec![
+            "hyprshutdown",
+            "--top-label",
+            "Restarting…",
+            "--post-cmd",
+            "systemctl reboot",
+        ],
+        ["systemctl", "reboot", "--firmware-setup"] => vec![
+            "hyprshutdown",
+            "--top-label",
+            "Restarting…",
+            "--post-cmd",
+            "systemctl reboot --firmware-setup",
+        ],
+        ["systemctl", "poweroff"] => vec!["hyprshutdown", "--post-cmd", "systemctl poweroff"],
+        _ => args.to_vec(),
+    }
+}
+#[test]
+fn shutdown_commands() {
+    assert_eq!(
+        session_command(&["systemctl", "poweroff"]),
+        ["hyprshutdown", "--post-cmd", "systemctl poweroff"]
+    );
+    assert_eq!(
+        session_command(&["systemctl", "reboot"]).last(),
+        Some(&"systemctl reboot")
+    );
+    assert!(!session_command(&["hyprctl", "dispatch", "hl.dsp.exit()"]).contains(&"--post-cmd"));
 }

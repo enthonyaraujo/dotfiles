@@ -253,6 +253,7 @@ fn home(w: &Win) -> gtk::ScrolledWindow {
     let prefs = adw::PreferencesGroup::new();
     applets::profiles(&prefs);
     applets::dnd(&prefs);
+    night::controls(&prefs, true);
     outer.append(&prefs);
     gtk::ScrolledWindow::builder()
         .child(&outer)
@@ -261,7 +262,7 @@ fn home(w: &Win) -> gtk::ScrolledWindow {
 }
 
 pub fn show(w: &Win, section: &str) -> Result<()> {
-    w.set_default_size(410, 434);
+    w.set_default_size(410, if has("hyprsunset") { 490 } else { 434 });
     w.set_size_request(340, 260);
     if section.is_empty() {
         w.set_widget_name("panel-quick");

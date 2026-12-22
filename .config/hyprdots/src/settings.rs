@@ -6,7 +6,7 @@ const PAGES: &[(&str, &str, &str, &str)] = &[
         "appearance",
         "Appearance",
         "preferences-desktop-wallpaper-symbolic",
-        "theme latte mocha dracula wallpaper blur animation border rounding shadow",
+        "theme latte mocha dracula night light temperature hyprsunset wallpaper blur animation border rounding shadow",
     ),
     (
         "windows",
@@ -461,6 +461,16 @@ fn build(w: &Win, page: &adw::PreferencesPage, id: &str) -> Result<()> {
                 "Choose a background for your desktop",
                 || launch(&["wallpaper"]),
             );
+            if has("hyprsunset") {
+                night::controls(
+                    &group(
+                        page,
+                        "Display color",
+                        "Schedules use local time. The Quick Settings switch selects manual On or Off.",
+                    ),
+                    false,
+                );
+            }
             controls(
                 &group(page, "Window style", ""),
                 id,
