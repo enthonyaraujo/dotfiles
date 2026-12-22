@@ -21,11 +21,12 @@ impl Item {
                 .to_owned(),
         }
     }
-    fn image(&self) -> gtk::Image {
+    fn set_image(&self, image: &gtk::Image) {
         let icon = match self {
             Self::App(a) => {
                 if let Some(i) = a.icon() {
-                    return gtk::Image::from_gicon(&i);
+                    image.set_from_gicon(&i);
+                    return;
                 } else {
                     "application-x-executable-symbolic"
                 }
@@ -33,15 +34,20 @@ impl Item {
             Self::Theme(..) => "applications-graphics-symbolic",
             Self::Clip(_) => "edit-paste-symbolic",
         };
-        gtk::Image::from_icon_name(icon)
+        image.set_icon_name(Some(icon))
     }
-    fn activate(&self, row: &gtk::ListBoxRow) -> Result<()> {
+    fn activate(&self, row: &gtk::ListView) -> Result<()> {
         match self {
             Self::App(a) => Ok(a.launch(&[], Some(&row.display().app_launch_context()))?),
             Self::Theme(id, _) => menu::theme(id),
             Self::Clip(line) => menu::copy(line),
         }
     }
+}
+fn item_index(obj: &glib::Object) -> usize {
+    *obj.downcast_ref::<glib::BoxedAnyObject>()
+        .unwrap()
+        .borrow::<usize>()
 }
 fn items(mode: &str) -> Result<Vec<Item>> {
     Ok(match mode {
@@ -82,7 +88,66 @@ pub fn show(w: &Win, mode: &str) -> Result<()> {
         .placeholder_text(placeholder)
         .build();
     body.append(&search);
-    let list = gtk::ListBox::new();
+    // Keep only search keys and indices in the model. GTK binds widgets for visible rows.
+    let data = std::rc::Rc::new(data);
+    let names = data
+        .iter()
+        .map(|item| {
+            match item {
+                Item::App(a) => format!(
+                    "{} {} {}",
+                    a.display_name(),
+                    a.name(),
+                    a.id().unwrap_or_default().trim_end_matches(".desktop")
+                ),
+                _ => item.title(),
+            }
+            .to_lowercase()
+        })
+        .collect::<Vec<_>>();
+    let model = gio::ListStore::new::<glib::BoxedAnyObject>();
+    model.extend_from_slice(
+        &(0..data.len())
+            .map(glib::BoxedAnyObject::new)
+            .collect::<Vec<_>>(),
+    );
+    let query = std::rc::Rc::new(std::cell::RefCell::new(String::new()));
+    let filter = gtk::CustomFilter::new({
+        let query = query.clone();
+        move |item| matches(&names[item_index(item)], &query.borrow())
+    });
+    let filtered = gtk::FilterListModel::new(Some(model), Some(filter.clone()));
+    let selected = gtk::SingleSelection::new(Some(filtered));
+    let factory = gtk::SignalListItemFactory::new();
+    factory.connect_setup(|_, obj| {
+        let line = gtk::Box::new(Horizontal, 14);
+        let image = gtk::Image::new();
+        image.set_pixel_size(30);
+        line.append(&image);
+        line.append(
+            &gtk::Label::builder()
+                .xalign(0.)
+                .ellipsize(gtk::pango::EllipsizeMode::End)
+                .build(),
+        );
+        obj.downcast_ref::<gtk::ListItem>()
+            .unwrap()
+            .set_child(Some(&line));
+    });
+    let entries = data.clone();
+    factory.connect_bind(move |_, obj| {
+        let row = obj.downcast_ref::<gtk::ListItem>().unwrap();
+        let item = &entries[item_index(&row.item().unwrap())];
+        let line = row.child().unwrap();
+        let image = line.first_child().and_downcast::<gtk::Image>().unwrap();
+        item.set_image(&image);
+        line.last_child()
+            .and_downcast::<gtk::Label>()
+            .unwrap()
+            .set_label(&item.title());
+    });
+    let list = gtk::ListView::new(Some(selected.clone()), Some(factory));
+    list.set_single_click_activate(true);
     list.set_focusable(false);
     let scroll = gtk::ScrolledWindow::builder()
         .child(&list)
@@ -91,94 +156,50 @@ pub fn show(w: &Win, mode: &str) -> Result<()> {
         .build();
     body.append(&scroll);
     let empty = gtk::Label::new(Some(empty_label));
-    empty.set_margin_top(35);
-    list.set_placeholder(Some(&empty));
-    let mut names = Vec::new();
-    for item in &data {
-        let title = item.title();
-        let key = match item {
-            Item::App(a) => format!(
-                "{} {} {}",
-                title,
-                a.name(),
-                a.id().unwrap_or_default().trim_end_matches(".desktop")
-            ),
-            _ => title.clone(),
-        };
-        names.push(key.to_lowercase());
-        let line = gtk::Box::new(Horizontal, 14);
-        let image = item.image();
-        image.set_pixel_size(30);
-        line.append(&image);
-        let label = gtk::Label::builder()
-            .label(title)
-            .xalign(0.)
-            .ellipsize(gtk::pango::EllipsizeMode::End)
-            .build();
-        line.append(&label);
-        list.append(&line);
-    }
+    empty.set_visible(data.is_empty());
+    empty.set_margin_bottom(24);
+    body.append(&empty);
     let weak = w.downgrade();
-    list.connect_row_activated(
-        move |_, row| match data[row.index() as usize].activate(row) {
-            Ok(()) => close(&weak),
-            Err(e) => notify(e),
-        },
-    );
-    let rows = list.clone();
-    let names = std::rc::Rc::new(names);
-    let count = names.len() as i32;
-    let adj = scroll.vadjustment();
-    let reset = adj.clone();
-    search.connect_changed(move |s| {
-        let q = s.text().to_lowercase();
-        let keys = names.clone();
-        rows.set_filter_func(move |r| matches(&keys[r.index() as usize], &q));
-        rows.unselect_all();
-        if let Some(first) = (0..count)
-            .filter_map(|i| rows.row_at_index(i))
-            .find(|r| r.is_child_visible())
-        {
-            rows.select_row(Some(&first));
+    list.connect_activate(move |list, pos| {
+        if let Some(item) = list.model().and_then(|m| m.item(pos)) {
+            match data[item_index(&item)].activate(list) {
+                Ok(()) => close(&weak),
+                Err(e) => notify(e),
+            }
         }
-        reset.set_value(0.);
     });
-    list.select_row(list.row_at_index(0).as_ref());
+    let selection = selected.clone();
+    let adj = scroll.vadjustment();
+    search.connect_changed(move |s| {
+        *query.borrow_mut() = s.text().to_lowercase();
+        filter.changed(gtk::FilterChange::Different);
+        empty.set_visible(selection.n_items() == 0);
+        selection.set_selected(0);
+        adj.set_value(0.);
+    });
+    let selection = selected.clone();
     let rows = list.clone();
     search.connect_activate(move |_| {
-        if let Some(r) = rows.selected_row() {
-            r.activate();
+        if selection.selected() != gtk::INVALID_LIST_POSITION {
+            rows.emit_by_name::<()>("activate", &[&selection.selected()]);
         }
     });
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     let weak = w.downgrade();
     keys.connect_key_pressed(move |_, key, _, _| {
-        let step = match key {
+        let pos = match key {
             gdk::Key::Escape => {
                 close(&weak);
                 return glib::Propagation::Stop;
             }
-            gdk::Key::Up => -1,
-            gdk::Key::Down => 1,
+            gdk::Key::Up => selected.selected().saturating_sub(1),
+            gdk::Key::Down => selected.selected().saturating_add(1),
             _ => return glib::Propagation::Proceed,
         };
-        if let Some(current) = list.selected_row() {
-            let mut index = current.index() + step;
-            while (0..count).contains(&index) {
-                let Some(row) = list.row_at_index(index) else {
-                    break;
-                };
-                if row.is_child_visible() {
-                    list.select_row(Some(&row));
-                    let Some(pos) = row.compute_bounds(&list) else {
-                        break;
-                    };
-                    adj.clamp_page(pos.y() as f64, (pos.y() + pos.height()) as f64);
-                    break;
-                }
-                index += step;
-            }
+        if pos < selected.n_items() {
+            selected.set_selected(pos);
+            list.scroll_to(pos, gtk::ListScrollFlags::NONE, None);
         }
         glib::Propagation::Stop
     });
