@@ -21,10 +21,12 @@ case "$mode" in
     *) echo "Usage: $0 [white|dark|dracula|latte|mocha|toggle]" >&2; exit 1 ;;
 esac
 
-for file in "waybar/$theme.css" "kitty/themes/$theme.conf" \
-            "dunst/themes/dunstrc.$theme"; do
-    [[ -r $file ]] || { echo "Missing theme file: $file" >&2; exit 1; }
-done
+if [[ ${2:-} != --apps-only ]]; then
+    for file in "waybar/$theme.css" "kitty/themes/$theme.conf" \
+                "dunst/themes/dunstrc.$theme"; do
+        [[ -r $file ]] || { echo "Missing theme file: $file" >&2; exit 1; }
+    done
+fi
 
 scheme=dark
 gtk=adw-gtk3-dark
@@ -34,6 +36,43 @@ if [[ $theme == light || $theme == latte ]]; then
     gtk=adw-gtk3
     prefer_dark=0
 fi
+
+if [[ ! -r /usr/share/themes/$gtk/gtk-3.0/gtk.css ]]; then
+    gtk=Adwaita
+    if (( prefer_dark )); then gtk=Adwaita-dark; fi
+fi
+icons=Adwaita
+for dir in "$HOME/.icons" "${XDG_DATA_HOME:-$HOME/.local/share}/icons" /usr/local/share/icons /usr/share/icons; do
+    if [[ -f $dir/kora/index.theme ]]; then icons=kora; break; fi
+done
+# Preserve other keys, sections and symlinks in user settings.
+for dir in gtk-{3,4}.0; do
+    mkdir -p "$dir"
+    settings=$dir/settings.ini
+    if [[ ! -e $settings ]]; then printf '[Settings]\n' > "$settings"; fi
+    tmp=$(mktemp "$dir/.settings.XXXXXX")
+    awk -v theme="$gtk" -v icons="$icons" -v dark="$prefer_dark" '
+        function preferences() {
+            print "gtk-theme-name=" theme
+            print "gtk-icon-theme-name=" icons
+            print "gtk-application-prefer-dark-theme=" dark
+        }
+        /^[[:space:]]*\[/ {
+            section = ($0 ~ /^[[:space:]]*\[Settings\][[:space:]]*$/)
+            if (section) { found=1; print; preferences(); next }
+        }
+        section && /^[[:space:]]*gtk-(theme-name|icon-theme-name|application-prefer-dark-theme)[[:space:]]*=/ { next }
+        { print }
+        END { if (!found) { print "[Settings]"; preferences() } }
+    ' "$settings" > "$tmp"
+    if ! cmp -s "$tmp" "$settings"; then cat "$tmp" > "$settings"; fi
+    unlink "$tmp"
+done
+gsettings set org.gnome.desktop.interface color-scheme "prefer-$scheme" || true
+gsettings set org.gnome.desktop.interface gtk-theme "$gtk" || true
+gsettings set org.gnome.desktop.interface icon-theme "$icons" || true
+
+if [[ ${2:-} == --apps-only ]]; then exit 0; fi
 
 # Hyprland reads this Lua module at startup and on configuration reload.
 case "$theme" in
@@ -57,20 +96,6 @@ cp "dunst/themes/dunstrc.$theme" dunst/dunstrc
 if [[ -f btop/btop.conf ]]; then
     sed -i "s/^color_theme = .*/color_theme = \"$btop\"/" btop/btop.conf
 fi
-
-icons=Adwaita
-for dir in "$HOME/.icons" "${XDG_DATA_HOME:-$HOME/.local/share}/icons" /usr/local/share/icons /usr/share/icons; do
-    if [[ -f $dir/kora/index.theme ]]; then icons=kora; break; fi
-done
-for settings in gtk-{3,4}.0/settings.ini; do
-    [[ -f $settings ]] || continue
-    sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$gtk/
-            s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/
-            s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$prefer_dark/" "$settings"
-done
-gsettings set org.gnome.desktop.interface color-scheme "prefer-$scheme" || true
-gsettings set org.gnome.desktop.interface gtk-theme "$gtk" || true
-gsettings set org.gnome.desktop.interface icon-theme "$icons" || true
 
 # Publish the selection only after all styles are ready.
 echo "$mode" > theme.mode
